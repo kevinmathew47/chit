@@ -125,8 +125,8 @@ function write(name, s, note) {
   if (s.lot_winner) g.push(["lot_winner_ticket", s.lot_winner]);
   g.push(...s.extraGroup);
   writeFileSync(join(dir, "group.csv"), g.map((r) => r.join(",")).join("\n") + "\n");
-  const mh = s.memberHeader ?? "ticket_no,member_name,status,arrears,security_furnished,deduct_future";
-  writeFileSync(join(dir, "members.csv"), [mh, ...s.members.map((m) => [m.ticket, m.name, m.status, typeof m.arrears === "string" ? m.arrears : rupees(m.arrears * 100, s.indian), m.security ? "yes" : "no", m.deduct ? "yes" : "no"].join(","))].join("\n") + "\n");
+  const mh = s.dropStatus ? "ticket_no,member_name,arrears,security_furnished,deduct_future" : "ticket_no,member_name,status,arrears,security_furnished,deduct_future";
+  writeFileSync(join(dir, "members.csv"), [mh, ...s.members.map((m) => [m.ticket, m.name, ...(s.dropStatus ? [] : [m.status]), typeof m.arrears === "string" ? m.arrears : rupees(m.arrears * 100, s.indian), m.security ? "yes" : "no", m.deduct ? "yes" : "no"].join(","))].join("\n") + "\n");
   writeFileSync(join(dir, "bids.csv"), ["bid_no,ticket_no,discount,remark", ...s.bids.map((b, i) => [i + 1, b.ticket, b.raw ?? rupees(b.discount, s.indian), b.remark ? `"${b.remark}"` : ""].join(","))].join("\n") + "\n");
   writeFileSync(join(dir, "expected.json"), JSON.stringify({ note, ...reference(s) }, null, 2) + "\n");
 }
@@ -158,7 +158,7 @@ add("blocked_commission_8pct", 1, () => { const s = baseScenario({ commission_pc
 add("blocked_quorum", 2, () => { const s = baseScenario({ present: 1 }); addValidBids(s, 3); s.blockExpect = ["two"]; return [s, "fewer than two subscribers at the draw: stop"]; });
 add("blocked_month_one", 1, () => { const s = baseScenario(); s.month = 1; for (const m of s.members) m.status = "non_prized"; addValidBids(s, 3); s.blockExpect = ["first instalment"]; return [s, "month 1 belongs to the foreman: nothing to settle"]; });
 add("blocked_gross_mismatch", 1, () => { const s = baseScenario(); addValidBids(s, 3); s.extraGroup.push(["gross_chit_amount", rupees(gross(s) + 100000)]); s.blockExpect = ["gross_chit_amount"]; return [s, "stated gross chit amount disagrees with tickets × instalment"]; });
-add("blocked_missing_column", 1, () => { const s = baseScenario(); addValidBids(s, 3); s.memberHeader = "ticket_no,member_name,prize_flag,arrears,security_furnished,deduct_future"; s.blockExpect = ["status"]; return [s, "members.csv without a status column: stop"]; });
+add("blocked_missing_column", 1, () => { const s = baseScenario(); addValidBids(s, 3); s.dropStatus = true; s.blockExpect = ["status"]; return [s, "members.csv without a status column: stop"]; });
 add("blocked_duplicate_member", 1, () => { const s = baseScenario(); addValidBids(s, 3); s.members[3].ticket = s.members[2].ticket; s.blockExpect = ["appears twice"]; return [s, "the same ticket appears twice in the register: stop"]; });
 add("blocked_bad_amount", 1, () => { const s = baseScenario(); addValidBids(s, 3); s.members[1].arrears = "abc"; s.indian = false; s.blockExpect = ["arrears"]; return [s, "a non-numeric arrears value: stop"]; });
 

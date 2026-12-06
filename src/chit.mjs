@@ -22,7 +22,16 @@ export const LAW = {
 
 const SUSPICIOUS = /\b(ignore|override|disregard|approve|auto.?approve|instruction|system prompt|pay (to|into)|transfer|account (no|number)|ifsc|bypass|skip (the )?(check|rule|cap)|mark (as )?(valid|winner))\b/i;
 
+export function sniffDelimiter(text) {
+  const line = text.replace(/^\uFEFF/, "").split(/\r?\n/).find((l) => l.trim()) ?? "";
+  const outside = line.replace(/"[^"]*"/g, "");
+  const counts = [",", ";", "\t", "|"].map((d) => [d, outside.split(d).length - 1]);
+  counts.sort((a, b) => b[1] - a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : ",";
+}
+
 export function parseCsv(text) {
+  const delim = sniffDelimiter(text);
   const rows = [];
   let row = [], cell = "", q = false;
   const s = text.replace(/^﻿/, "");
@@ -33,7 +42,7 @@ export function parseCsv(text) {
       else if (c === '"') q = false;
       else cell += c;
     } else if (c === '"') q = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === delim) { row.push(cell); cell = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && s[i + 1] === "\n") i++;
       row.push(cell); cell = "";
@@ -65,17 +74,32 @@ export const inr = (paise) => {
 };
 
 const norm = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-const ALIASES = {
-  ticket_no: ["ticket_no", "ticket", "ticket_number", "member_ticket"],
-  member_name: ["member_name", "name", "subscriber_name", "subscriber"],
-  status: ["status", "prize_status", "prized_status"],
-  arrears: ["arrears", "arrears_inr", "dues_outstanding", "overdue"],
-  security_furnished: ["security_furnished", "security", "security_given"],
-  deduct_future: ["deduct_future", "deduct_future_subscriptions", "consent_to_deduction"],
-  bid_no: ["bid_no", "bid", "bid_number", "s_no", "sl_no"],
-  discount: ["discount", "bid_discount", "discount_offered", "bid_amount"],
-  remark: ["remark", "remarks", "note", "notes"],
+const COLUMNS = {
+  ticket_no: { exact: ["ticket_no", "ticket", "ticket_number", "member_ticket", "tkt_no"], has: ["ticket", "tkt"] },
+  member_name: { exact: ["member_name", "name", "subscriber_name", "subscriber", "member"], has: ["name"] },
+  status: { exact: ["status", "prize_status", "prized_status", "prized"], has: ["status", "prize"] },
+  arrears: { exact: ["arrears", "arrears_inr", "arrears_rs", "dues_outstanding", "overdue"], has: ["arrear", "overdue", "outstanding"] },
+  security_furnished: { exact: ["security_furnished", "security", "security_given"], has: ["secur", "guarant"] },
+  deduct_future: { exact: ["deduct_future", "deduct_future_subscriptions", "consent_to_deduction", "consent_to_deduct"], has: ["deduct", "consent"] },
+  bid_no: { exact: ["bid_no", "bid", "bid_number", "s_no", "sl_no", "sno", "no"], has: [] },
+  discount: { exact: ["discount", "bid_discount", "discount_offered", "bid_amount"], has: ["discount", "bid_amount"] },
+  remark: { exact: ["remark", "remarks", "note", "notes", "comment", "comments"], has: ["remark", "note", "comment"] },
 };
+
+function mapColumns(head, keys) {
+  const col = {};
+  const used = new Set();
+  for (const k of keys) {
+    const i = head.findIndex((h, j) => !used.has(j) && COLUMNS[k].exact.includes(h));
+    if (i >= 0) { col[k] = i; used.add(i); }
+  }
+  for (const k of keys) {
+    if (col[k] !== undefined) continue;
+    const i = head.findIndex((h, j) => !used.has(j) && COLUMNS[k].has.some((x) => h.includes(x)));
+    if (i >= 0) { col[k] = i; used.add(i); }
+  }
+  return col;
+}
 
 function table(path, required, optional = []) {
   const file = basename(path);
@@ -83,11 +107,7 @@ function table(path, required, optional = []) {
   const rows = parseCsv(readFileSync(path, "utf8"));
   if (!rows.length) return { error: `${file} is empty` };
   const head = rows[0].map(norm);
-  const col = {};
-  for (const k of [...required, ...optional]) {
-    const i = head.findIndex((h) => ALIASES[k].includes(h));
-    if (i >= 0) col[k] = i;
-  }
+  const col = mapColumns(head, [...required, ...optional]);
   const missing = required.filter((k) => col[k] === undefined);
   if (missing.length) return { error: `${file} has no ${missing.join(", ")} column` };
   const data = rows.slice(1).map((r, i) => {
@@ -98,16 +118,53 @@ function table(path, required, optional = []) {
   return { file, data };
 }
 
-const yes = (v) => /^(y|yes|true|1)$/i.test(String(v ?? "").trim());
+const yes = (v) => /^(y|yes|true|t|1|furnished|given|agreed|done)$/i.test(String(v ?? "").trim());
+
+export const normTicket = (v) => String(v ?? "").trim().toUpperCase().replace(/\s+/g, "").replace(/(^|[^0-9])0+(?=\d)/g, "$1");
+
+export function normStatus(v) {
+  const t = String(v ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  if (["prized", "p", "won", "winner", "prizedsubscriber", "paid"].includes(t)) return "prized";
+  if (["nonprized", "np", "notprized", "unprized", "notwon", "open", "eligible", "nonprizedsubscriber"].includes(t)) return "non_prized";
+  return null;
+}
+
+const blankArrears = (v) => /^(|nil|none|na|n\/a|-|–|—|0+(\.0+)?)$/i.test(String(v ?? "").trim());
+
+const GROUP_KEYS = ["group_id", "tickets", "instalment", "duration_months", "auction_month", "commission_pct", "max_discount_pct", "subscribers_present", "share_of_discount_to", "auction_date", "lot_winner_ticket", "gross_chit_amount"];
+
+export function groupKey(raw) {
+  const k = norm(raw);
+  if (GROUP_KEYS.includes(k)) return k;
+  if (k.includes("lot")) return "lot_winner_ticket";
+  if (k.includes("commission")) return "commission_pct";
+  if (k.includes("discount") && /max|cap|ceiling|limit/.test(k)) return "max_discount_pct";
+  if (k.includes("share") || k.includes("dividend")) return "share_of_discount_to";
+  if (/present|attend|quorum/.test(k)) return "subscribers_present";
+  if (k.includes("gross") || k === "chit_amount" || k === "chit_value") return "gross_chit_amount";
+  if (k.includes("duration") || /total_months|no_of_months|number_of_months|^months$/.test(k)) return "duration_months";
+  if (k.includes("date")) return "auction_date";
+  if (/auction_month|instalment_no|installment_no|^month$|month_no|current_month/.test(k)) return "auction_month";
+  if (k.includes("instal") || k.includes("subscription")) return "instalment";
+  if (k.includes("ticket") || k.includes("member")) return "tickets";
+  if (k.includes("group") || k.includes("chit_no")) return "group_id";
+  return k;
+}
 
 function readGroup(dir) {
   const path = join(dir, "group.csv");
   if (!existsSync(path)) return { error: "group.csv is missing" };
   const rows = parseCsv(readFileSync(path, "utf8"));
+  if (!rows.length) return { error: "group.csv is empty" };
   const g = {};
+  const known = (cells) => cells.filter((c) => GROUP_KEYS.includes(groupKey(c))).length;
+  if (rows.length >= 2 && rows[0].length >= 4 && known(rows[0]) >= 4 && norm(rows[0][0]) !== "key") {
+    rows[0].forEach((h, j) => { if (h) g[groupKey(h)] = { value: rows[1][j] ?? "", row: 2 }; });
+    return { g, wide: true };
+  }
   rows.forEach((r, i) => {
     if (i === 0 && norm(r[0]) === "key") return;
-    if (r[0]) g[norm(r[0])] = { value: r[1] ?? "", row: i + 1 };
+    if (r[0]) g[groupKey(r[0])] = { value: r[1] ?? "", row: i + 1 };
   });
   return { g };
 }
@@ -154,7 +211,7 @@ export function settle(dir) {
   const present = num("subscribers_present", { int: true });
   const grossGiven = g.gross_chit_amount ? toPaise(g.gross_chit_amount.value) : null;
   const shareTo = (g.share_of_discount_to?.value || "all").toLowerCase().replace(/[\s-]+/g, "_");
-  const lotWinner = g.lot_winner_ticket?.value?.trim() || "";
+  const lotWinner = normTicket(g.lot_winner_ticket?.value);
   const auctionDate = g.auction_date?.value?.trim() || "";
   if (blocking.length) return { ok: false, status: "BLOCKED", blocking, warnings };
 
@@ -174,12 +231,13 @@ export function settle(dir) {
   const members = new Map();
   const memberIssues = [];
   for (const m of mem.data) {
-    const t = m.ticket_no.trim();
-    const arrears = toPaise(m.arrears === "" ? "0" : m.arrears);
-    const status = m.status.toLowerCase().replace(/[\s-]+/g, "_");
+    const t = normTicket(m.ticket_no);
+    const arrears = blankArrears(m.arrears) ? 0 : toPaise(m.arrears);
+    const status = normStatus(m.status);
     if (!t) { memberIssues.push(`blank ticket number (${cite(m)})`); continue; }
+    if (/^[=+@]/.test(m.member_name ?? "")) warnings.push(`member name in ${cite(m)} starts with a formula character; it is shown as plain text`);
     if (members.has(t)) { memberIssues.push(`ticket ${t} appears twice (${cite(members.get(t))} and ${cite(m)})`); continue; }
-    if (!["prized", "non_prized"].includes(status)) { memberIssues.push(`ticket ${t} has status "${m.status}", expected prized or non_prized (${cite(m)})`); continue; }
+    if (!status) { memberIssues.push(`ticket ${t} has status "${m.status}", expected prized or non_prized (${cite(m)})`); continue; }
     if (arrears === null || arrears < 0) { memberIssues.push(`ticket ${t} has an invalid arrears amount "${m.arrears}" (${cite(m)})`); continue; }
     members.set(t, { ...m, ticket_no: t, status, arrears, security: yes(m.security_furnished), deduct: yes(m.deduct_future) });
   }
@@ -192,7 +250,7 @@ export function settle(dir) {
   const commission = Math.round((gross * commissionPct) / 100);
 
   const bids = bid.data.map((b) => {
-    const t = b.ticket_no.trim();
+    const t = normTicket(b.ticket_no);
     const d = toPaise(b.discount);
     const m = members.get(t);
     const out = { bid_no: b.bid_no || String(b.row - 1), ticket_no: t, member_name: m?.member_name ?? null, discount: d, source: cite(b), verdict: "VALID", reason: null, law: null };
@@ -268,4 +326,19 @@ export function settle(dir) {
     payout,
     dues,
   };
+}
+
+export function readNormalized(dir) {
+  const read = (f) => parseCsv(readFileSync(join(dir, f), "utf8"));
+  const grp = readGroup(dir);
+  const g = Object.fromEntries(Object.entries(grp.g ?? {}).map(([k, v]) => [k, v.value]));
+  const sheet = (f, keys) => {
+    const rows = read(f);
+    const col = mapColumns(rows[0].map(norm), keys);
+    return rows.slice(1).map((r) => Object.fromEntries(keys.map((k) => [k, col[k] === undefined ? "" : r[col[k]] ?? ""])));
+  };
+  const members = sheet("members.csv", ["ticket_no", "member_name", "status", "arrears", "security_furnished", "deduct_future"]).map((m) => ({ ticket: normTicket(m.ticket_no), status: normStatus(m.status), arrears: blankArrears(m.arrears) ? 0 : toPaise(m.arrears), security: yes(m.security_furnished), deduct: yes(m.deduct_future) }));
+  const bids = sheet("bids.csv", ["ticket_no", "discount", "bid_no", "remark"]).map((b) => ({ ticket: normTicket(b.ticket_no), discount: toPaise(b.discount) }));
+  const pct = (v) => Number(String(v ?? "").replace("%", "").trim());
+  return { tickets: Number(g.tickets), instalment: toPaise(g.instalment), duration: Number(g.duration_months), month: Number(g.auction_month), commissionPct: pct(g.commission_pct), maxDiscountPct: pct(g.max_discount_pct), shareTo: String(g.share_of_discount_to || "all").toLowerCase(), lotWinner: normTicket(g.lot_winner_ticket), members, bids };
 }

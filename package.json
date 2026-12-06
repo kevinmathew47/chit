@@ -12,7 +12,10 @@
     "mutation": "node scripts/mutation-check.mjs",
     "make-cases": "node scripts/make-cases.mjs",
     "eval": "node src/eval.mjs --agent",
-    "eval:quick": "node src/eval.mjs --agent --one-per-type"
+    "eval:quick": "node src/eval.mjs --agent --one-per-type",
+    "robustness": "node scripts/robustness-check.mjs",
+    "edge": "node scripts/edge-check.mjs",
+    "test:all": "node src/eval.mjs && node scripts/robustness-check.mjs && node scripts/edge-check.mjs && node scripts/mutation-check.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
