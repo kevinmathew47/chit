@@ -1,17 +1,19 @@
 import * as http from "node:http";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, resolve, relative, sep, isAbsolute, basename } from "node:path";
+import { join, resolve, relative, sep, basename } from "node:path";
 import { isEventDelta, mergeEventDelta } from "@truefoundry/trueforge-sdk";
-import { ROOT, TRUEFORGE_URL } from "./env.mjs";
-import { parseCsv, inr } from "./chit.mjs";
+import { ROOT, TRUEFORGE_URL, modelConfig } from "./env.mjs";
+import { parseCsv, inr, classifyCsv } from "./chit.mjs";
 import { OUT } from "./mcp-server.mjs";
+import { createConversation, availableModels, messageWithInput } from "./agent-client.mjs";
 
 const PUBLIC = resolve(ROOT, "public");
-const INPUT_DIRS = ["cases", "tests/cases"];
 const FILES = ["group.csv", "members.csv", "bids.csv"];
 const MAX_FILE = 512 * 1024;
-const MAX_BODY = 2 * 1024 * 1024;
+const MAX_FILES = 6;
+const MAX_TEXT = 2000;
+const MAX_BODY = 4 * 1024 * 1024;
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml" };
 const HEADERS = {
   "x-content-type-options": "nosniff",
@@ -23,35 +25,59 @@ const HEADERS = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "cache-control": "no-store",
 };
+const SAMPLE_LABELS = { sample_1_normal: "Normal month", sample_2_hard: "Hard month", sample_3_bad_input: "Bad input" };
 
 const rel = (abs) => relative(ROOT, abs).split(sep).join("/");
+const fail = (code, msg) => Object.assign(new Error(msg), { code });
 
 function inputFolders() {
   const found = [];
-  for (const d of INPUT_DIRS) {
-    const base = resolve(ROOT, d);
-    if (!existsSync(base)) continue;
-    const walk = (dir, depth) => {
-      for (const name of readdirSync(dir)) {
-        const p = join(dir, name);
-        if (!statSync(p).isDirectory()) continue;
-        if (FILES.every((f) => existsSync(join(p, f)))) found.push({ folder: rel(p), group: d === "cases" ? (rel(p).startsWith("cases/uploads/") ? "Uploaded" : "Samples") : "Test cases" });
-        else if (depth < 1) walk(p, depth + 1);
-      }
-    };
-    walk(base, 0);
-  }
+  const add = (base, group, depth = 0) => {
+    if (!existsSync(base)) return;
+    for (const name of readdirSync(base)) {
+      const p = join(base, name);
+      if (!statSync(p).isDirectory()) continue;
+      if (FILES.every((f) => existsSync(join(p, f)))) found.push({ folder: rel(p), group });
+      else if (depth < 1) add(p, name === "uploads" ? "Uploaded" : group, depth + 1);
+    }
+  };
+  add(resolve(ROOT, "cases"), "Samples");
+  add(resolve(ROOT, "tests/cases"), "Test cases");
   return found;
 }
 
 function knownFolder(folder) {
-  const f = String(folder ?? "");
-  const hit = inputFolders().find((x) => x.folder === f);
-  if (!hit) throw Object.assign(new Error("Unknown input folder."), { code: 400 });
-  const abs = resolve(ROOT, hit.folder);
-  const r = relative(ROOT, abs);
-  if (r.startsWith("..") || isAbsolute(r)) throw Object.assign(new Error("Bad folder."), { code: 400 });
+  const hit = inputFolders().find((x) => x.folder === String(folder ?? ""));
+  if (!hit) throw fail(400, "Unknown input folder.");
   return hit.folder;
+}
+
+function saveUpload(files) {
+  if (!Array.isArray(files) || !files.length) throw fail(400, "No files attached.");
+  if (files.length > MAX_FILES) throw fail(400, `Attach at most ${MAX_FILES} files.`);
+  const roles = {};
+  const unknown = [];
+  for (const f of files) {
+    const name = String(f?.name ?? "file").slice(0, 120);
+    const text = f?.text;
+    if (typeof text !== "string" || !text.trim()) throw fail(400, `${name} is empty.`);
+    if (Buffer.byteLength(text) > MAX_FILE) throw fail(413, `${name} is larger than 512 KB.`);
+    if (/\u0000/.test(text)) throw fail(400, `${name} is not a text file. Save it as CSV first.`);
+    const role = classifyCsv(text);
+    if (!role) { unknown.push(name); continue; }
+    if (roles[role]) throw fail(400, `${roles[role].name} and ${name} both look like ${role}. Attach one of each.`);
+    roles[role] = { name, text };
+  }
+  const missing = FILES.filter((r) => !roles[r]);
+  if (missing.length) {
+    const what = { "group.csv": "the group settings (key,value rows such as tickets, instalment, auction_month)", "members.csv": "the member register (ticket, name, status, arrears)", "bids.csv": "the bids (ticket, discount)" };
+    throw fail(400, `Could not find ${missing.map((m) => what[m]).join(" and ")}${unknown.length ? `. Not recognised: ${unknown.join(", ")}` : ""}.`);
+  }
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const dir = join(ROOT, "cases", "uploads", `${stamp}-${randomBytes(3).toString("hex")}`);
+  mkdirSync(dir, { recursive: true });
+  for (const r of FILES) writeFileSync(join(dir, r), roles[r].text);
+  return { folder: rel(dir), mapping: Object.fromEntries(FILES.map((r) => [roles[r].name, r])) };
 }
 
 const send = (res, code, body, type = "application/json; charset=utf-8") => {
@@ -64,11 +90,11 @@ async function readBody(req) {
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > MAX_BODY) throw Object.assign(new Error("Request too large."), { code: 413 });
+    if (size > MAX_BODY) throw fail(413, "Request too large.");
     chunks.push(c);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); }
-  catch { throw Object.assign(new Error("Invalid JSON."), { code: 400 }); }
+  catch { throw fail(400, "Invalid JSON."); }
 }
 
 function unwrapArgs(args) {
@@ -96,24 +122,27 @@ function summarizeArgs(name, rawArgs, report) {
   return name;
 }
 
-export async function startUiServer(port, { runAgent, instructionFor }) {
+export async function startUiServer(port) {
   const token = randomBytes(24).toString("hex");
   const okToken = (t) => { const a = Buffer.from(String(t ?? "")), b = Buffer.from(token); return a.length === b.length && timingSafeEqual(a, b); };
   const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  let current = null;
+  let chat = null;
 
-  const emit = (run, ev) => {
-    run.events.push(ev);
-    for (const c of run.clients) c.write(`data: ${JSON.stringify(ev)}\n\n`);
+  const newChat = (model) => ({ id: randomBytes(6).toString("hex"), conv: null, model: model || null, folder: null, busy: false, events: [], clients: new Set(), pending: new Map() });
+  chat = newChat();
+
+  const emit = (ev) => {
+    chat.events.push(ev);
+    if (chat.events.length > 3000) chat.events.splice(0, 1000);
+    for (const c of chat.clients) {
+      if (c.destroyed || c.writableEnded) { chat.clients.delete(c); continue; }
+      c.write(`data: ${JSON.stringify(ev)}\n\n`);
+    }
   };
+  const reportOf = (folder) => { try { return JSON.parse(readFileSync(join(OUT, basename(folder), "report.json"), "utf8")); } catch { return null; } };
 
-  async function startRun(folder) {
-    if (current && !current.done) throw Object.assign(new Error("A settlement is already running."), { code: 409 });
-    const id = randomBytes(6).toString("hex");
-    const run = { id, folder, events: [], clients: new Set(), pending: new Map(), done: false, sessionId: null, started: Date.now() };
-    current = run;
-    const name = basename(folder);
-    const reportOf = () => { try { return JSON.parse(readFileSync(join(OUT, name, "report.json"), "utf8")); } catch { return null; } };
+  async function ensureConversation() {
+    if (chat.conv) return chat.conv;
     const evs = new Map();
     const toolName = (id) => {
       for (const e of evs.values()) {
@@ -126,36 +155,54 @@ export async function startUiServer(port, { runAgent, instructionFor }) {
       }
       return "tool";
     };
-    emit(run, { kind: "start", folder, instruction: instructionFor(folder) });
-    runAgent({
-      instruction: instructionFor(folder),
+    chat.conv = await createConversation({
+      preferredModel: chat.model,
       onEvent(ev) {
         if (isEventDelta(ev)) { const base = evs.get(ev.id); if (base) mergeEventDelta(base, ev); } else evs.set(ev.id, ev);
-        if (ev.type === "session") { run.sessionId = ev.sessionId; emit(run, { kind: "session", url: ev.url, model: ev.model }); }
-        else if (ev.type === "retry") emit(run, { kind: "retry", attempt: ev.attempt, reason: String(ev.reason ?? "").slice(0, 200) });
-        else if (ev.type === "fallback") emit(run, { kind: "fallback", from: ev.from, to: ev.to, reason: String(ev.reason ?? "").slice(0, 200) });
-        else if (ev.type === "thread.created") emit(run, { kind: "thread", id: ev.threadId ?? ev.id });
+        if (ev.type === "session") emit({ kind: "session", url: ev.url, model: ev.model });
+        else if (ev.type === "retry") emit({ kind: "retry", attempt: ev.attempt, reason: String(ev.reason ?? "").slice(0, 200) });
+        else if (ev.type === "fallback") emit({ kind: "fallback", from: ev.from, to: ev.to, reason: String(ev.reason ?? "").slice(0, 200) });
+        else if (ev.type === "thread.created") emit({ kind: "thread" });
         else if (ev.type === "tool.response") {
           const text = typeof ev.content === "string" ? ev.content : JSON.stringify(ev.content ?? "");
-          emit(run, { kind: "step", name: toolName(ev.toolCallId), ok: !/^Error:/.test(text), thread: ev.threadId ?? "main" });
-          if (reportOf()) emit(run, { kind: "report" });
-        } else if (ev.type === "model.message.delta" && typeof ev.delta?.content === "string") emit(run, { kind: "text", delta: ev.delta.content });
+          emit({ kind: "step", name: toolName(ev.toolCallId), ok: !/^Error:/.test(text), thread: ev.threadId ?? "main" });
+          if (chat.folder && reportOf(chat.folder)) emit({ kind: "report", folder: chat.folder });
+        } else if (ev.type === "model.message.delta" && typeof ev.delta?.content === "string" && (ev.threadId ?? "main") === "main") emit({ kind: "text", delta: ev.delta.content });
       },
       decide(call) {
         if (call.kind !== "approval") return { content: "No answer is available." };
         return new Promise((resolveDecision) => {
-          run.pending.set(call.id, resolveDecision);
-          emit(run, { kind: "approval", callId: call.id, name: call.name, summary: summarizeArgs(call.name, call.args, reportOf()) });
+          chat.pending.set(call.id, resolveDecision);
+          emit({ kind: "approval", callId: call.id, name: call.name, summary: summarizeArgs(call.name, call.args, chat.folder ? reportOf(chat.folder) : null) });
         });
       },
-    }).then((res) => {
-      run.done = true;
-      emit(run, { kind: "done", status: res.status, message: res.message ?? null, output: res.output ?? "", metrics: res.metrics ?? null, seconds: (Date.now() - run.started) / 1000, url: res.url, toolCalls: res.toolCalls });
-    }).catch((e) => {
-      run.done = true;
-      emit(run, { kind: "done", status: "error", message: e.message, output: "", seconds: (Date.now() - run.started) / 1000 });
     });
-    return run;
+    return chat.conv;
+  }
+
+  async function sendMessage(body) {
+    if (chat.busy) throw fail(409, "The agent is still working on the last message.");
+    const text = String(body.text ?? "").trim();
+    if (text.length > MAX_TEXT) throw fail(400, `Messages are limited to ${MAX_TEXT} characters.`);
+    let folder = null, mapping = null;
+    if (Array.isArray(body.files) && body.files.length) ({ folder, mapping } = saveUpload(body.files));
+    else if (body.sample) folder = knownFolder(body.sample);
+    if (!folder && !chat.folder) throw fail(400, "Attach the auction files (group, members and bids) or choose a sample first.");
+    if (!folder && !text) throw fail(400, "Type a message.");
+    if (folder && chat.folder && folder !== chat.folder) { if (chat.conv) await chat.conv.cancel(); chat.conv = null; }
+    if (folder) chat.folder = folder;
+    const message = folder ? messageWithInput(text, folder) : text;
+    chat.busy = true;
+    emit({ kind: "user", text: text || "Settle this auction", folder, mapping });
+    const conv = await ensureConversation().catch((e) => { chat.busy = false; throw fail(503, e.message); });
+    conv.send(message).then((res) => {
+      chat.busy = false;
+      emit({ kind: "answer", status: res.status, message: res.message ?? null, output: res.output ?? "", metrics: res.metrics ?? null, seconds: res.seconds, model: res.model, url: res.url, folder: chat.folder });
+    }).catch((e) => {
+      chat.busy = false;
+      emit({ kind: "answer", status: "error", message: e.message, output: "", seconds: 0 });
+    });
+    return { ok: true, folder: chat.folder, mapping };
   }
 
   const server = http.createServer(async (req, res) => {
@@ -171,19 +218,28 @@ export async function startUiServer(port, { runAgent, instructionFor }) {
         const p = join(PUBLIC, file);
         if (!existsSync(p)) return send(res, 404, "Not found", "text/plain");
         let body = readFileSync(p, "utf8");
-        if (file === "index.html") body = body.replace("__UI_TOKEN__", token).replace("__TRUEFORGE_URL__", TRUEFORGE_URL);
+        if (file === "index.html") body = body.replace("__UI_TOKEN__", token);
         return send(res, 200, body, TYPES[file.slice(file.lastIndexOf("."))]);
       }
 
-      const authed = okToken(req.headers["x-ui-token"]) || (req.method === "GET" && url.pathname === "/api/events" && okToken(url.searchParams.get("token")));
+      const authed = okToken(req.headers["x-ui-token"]) || (req.method === "GET" && url.pathname === "/api/chat/events" && okToken(url.searchParams.get("token")));
       if (!authed) return send(res, 401, { error: "Missing or wrong UI token." });
-
-      if (req.method === "GET" && url.pathname === "/api/inputs") return send(res, 200, inputFolders());
 
       if (req.method === "GET" && url.pathname === "/api/health") {
         let tf = false;
         try { tf = (await fetch(`${TRUEFORGE_URL}/api/v1/models`, { signal: AbortSignal.timeout(3000) })).ok; } catch {}
-        return send(res, 200, { trueforge: tf, trueforgeUrl: TRUEFORGE_URL, running: !!(current && !current.done) });
+        return send(res, 200, { trueforge: tf, busy: chat.busy, folder: chat.folder, model: chat.conv?.model ?? chat.model, session: chat.conv?.url ?? null });
+      }
+
+      if (req.method === "GET" && url.pathname === "/api/models") {
+        let available = [];
+        try { available = await availableModels(); } catch {}
+        const order = (modelConfig().order ?? []).filter((m) => available.includes(m));
+        return send(res, 200, { available: [...new Set([...order, ...available])], selected: chat.conv?.model ?? chat.model ?? order[0] ?? available[0] ?? null });
+      }
+
+      if (req.method === "GET" && url.pathname === "/api/samples") {
+        return send(res, 200, inputFolders().filter((x) => x.group === "Samples").map((x) => ({ folder: x.folder, label: SAMPLE_LABELS[basename(x.folder)] ?? basename(x.folder) })));
       }
 
       if (req.method === "GET" && url.pathname === "/api/source") {
@@ -195,23 +251,23 @@ export async function startUiServer(port, { runAgent, instructionFor }) {
 
       if (req.method === "GET" && url.pathname === "/api/report") {
         const folder = knownFolder(url.searchParams.get("folder"));
-        const p = join(OUT, basename(folder), "report.json");
-        if (!existsSync(p)) return send(res, 404, { error: "No report yet." });
-        const r = JSON.parse(readFileSync(p, "utf8"));
-        const extra = {};
-        for (const [f, k] of [["verification.json", "verification"], ["payout.json", "payout_tx"]]) { const q = join(OUT, basename(folder), f); if (existsSync(q)) extra[k] = JSON.parse(readFileSync(q, "utf8")); }
-        extra.notices_sent = existsSync(join(OUT, basename(folder), "outbox"));
+        const dir = join(OUT, basename(folder));
+        const r = reportOf(folder);
+        if (!r) return send(res, 404, { error: "No report yet." });
+        const extra = { folder };
+        for (const [f, k] of [["verification.json", "verification"], ["payout.json", "payout_tx"]]) { const q = join(dir, f); if (existsSync(q)) extra[k] = JSON.parse(readFileSync(q, "utf8")); }
+        extra.notices_sent = existsSync(join(dir, "outbox"));
         return send(res, 200, { ...r, ...extra });
       }
 
-      if (req.method === "GET" && url.pathname === "/api/events") {
-        const run = current && current.id === url.searchParams.get("run") ? current : null;
-        if (!run) return send(res, 404, { error: "No such run." });
+      if (req.method === "GET" && url.pathname === "/api/chat/events") {
         res.writeHead(200, { ...HEADERS, "content-type": "text/event-stream", connection: "keep-alive" });
-        for (const ev of run.events) res.write(`data: ${JSON.stringify(ev)}\n\n`);
-        run.clients.add(res);
+        res.write(`data: ${JSON.stringify({ kind: "hello", chat: chat.id, busy: chat.busy, folder: chat.folder })}\n\n`);
+        for (const ev of chat.events) res.write(`data: ${JSON.stringify(ev)}\n\n`);
+        const current = chat;
+        current.clients.add(res);
         const ping = setInterval(() => res.write(": ping\n\n"), 15000);
-        req.on("close", () => { clearInterval(ping); run.clients.delete(res); });
+        req.on("close", () => { clearInterval(ping); current.clients.delete(res); });
         return;
       }
 
@@ -219,43 +275,40 @@ export async function startUiServer(port, { runAgent, instructionFor }) {
       if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return send(res, 415, { error: "JSON only." });
       const body = await readBody(req);
 
-      if (url.pathname === "/api/upload") {
-        const files = body.files ?? {};
-        for (const f of FILES) {
-          if (typeof files[f] !== "string" || !files[f].trim()) return send(res, 400, { error: `${f} is required.` });
-          if (Buffer.byteLength(files[f]) > MAX_FILE) return send(res, 413, { error: `${f} is larger than 512 KB.` });
-          if (/\u0000/.test(files[f])) return send(res, 400, { error: `${f} is not a text file.` });
-        }
-        const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-        const label = String(body.label ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
-        const dir = join(ROOT, "cases", "uploads", `${stamp}${label ? "-" + label : ""}-${randomBytes(2).toString("hex")}`);
-        mkdirSync(dir, { recursive: true });
-        for (const f of FILES) writeFileSync(join(dir, f), files[f]);
-        return send(res, 200, { folder: rel(dir) });
-      }
+      if (url.pathname === "/api/chat/send") return send(res, 200, await sendMessage(body));
 
-      if (url.pathname === "/api/run") {
-        const run = await startRun(knownFolder(body.folder));
-        return send(res, 200, { run: run.id });
-      }
-
-      if (url.pathname === "/api/decide") {
-        const run = current && current.id === body.run ? current : null;
-        const fn = run?.pending.get(String(body.callId));
+      if (url.pathname === "/api/chat/decide") {
+        const fn = chat.pending.get(String(body.callId));
         if (!fn) return send(res, 404, { error: "No pending approval with that id." });
-        run.pending.delete(String(body.callId));
+        chat.pending.delete(String(body.callId));
         const allow = body.allow === true;
-        fn(allow ? { allow: true } : { allow: false, reason: "Denied by the foreman in the settlement desk." });
-        emit(run, { kind: "decided", callId: String(body.callId), allow });
+        fn(allow ? { allow: true } : { allow: false, reason: "Denied by the foreman in the Settlement Desk." });
+        emit({ kind: "decided", callId: String(body.callId), allow });
         return send(res, 200, { ok: true });
       }
 
-      if (url.pathname === "/api/cancel") {
-        if (!current || current.done || !current.sessionId) return send(res, 409, { error: "Nothing is running." });
-        for (const [id, fn] of current.pending) { fn({ allow: false, reason: "Run stopped by the foreman." }); current.pending.delete(id); }
-        try { await fetch(`${TRUEFORGE_URL}/api/v1/sessions/${current.sessionId}/cancel`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); } catch {}
-        emit(current, { kind: "cancelled" });
+      if (url.pathname === "/api/chat/stop") {
+        if (!chat.busy) return send(res, 409, { error: "Nothing is running." });
+        for (const [id, fn] of chat.pending) { fn({ allow: false, reason: "Stopped by the foreman." }); chat.pending.delete(id); }
+        await chat.conv?.cancel();
+        emit({ kind: "stopped" });
         return send(res, 200, { ok: true });
+      }
+
+      if (url.pathname === "/api/chat/new") {
+        if (chat.busy) await chat.conv?.cancel();
+        for (const [, fn] of chat.pending) fn({ allow: false, reason: "Conversation reset." });
+        const model = typeof body.model === "string" ? body.model.slice(0, 120) : null;
+        if (model) {
+          let available = [];
+          try { available = await availableModels(); } catch {}
+          if (!available.includes(model)) return send(res, 400, { error: "That model is not configured in TrueForge." });
+        }
+        const old = chat;
+        chat = newChat(model);
+        for (const c of old.clients) { c.write(`data: ${JSON.stringify({ kind: "reset", chat: chat.id })}\n\n`); chat.clients.add(c); }
+        old.clients.clear();
+        return send(res, 200, { ok: true, chat: chat.id, model: chat.model });
       }
 
       return send(res, 404, { error: "Not found." });
@@ -263,6 +316,6 @@ export async function startUiServer(port, { runAgent, instructionFor }) {
       return send(res, e.code && e.code >= 400 && e.code < 600 ? e.code : 500, { error: e.code ? e.message : "Internal error." });
     }
   });
-  await new Promise((ok, fail) => { server.once("error", fail); server.listen(port, "127.0.0.1", ok); });
+  await new Promise((ok, failListen) => { server.once("error", failListen); server.listen(port, "127.0.0.1", ok); });
   return { server, url: `http://127.0.0.1:${port}` };
 }

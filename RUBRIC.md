@@ -39,7 +39,7 @@ Limits: up to 500 tickets and 2,000 bids. Every ticket in `members.csv` must app
 2. Change any of: the number of tickets (add or remove member rows and update `tickets` and `duration_months`), the instalment, the auction month, the commission or the cap.
 3. Mark some members `prized`, give some `arrears`, and set `security_furnished` and `deduct_future` for the bidders.
 4. Write bids: change amounts, add bids, or add one of the hard cases below.
-5. Run the agent with the same instruction as for the samples: `Settle the auction in cases/<your folder>`.
+5. Run the agent with the same instruction as for the samples: in the Settlement Desk, attach the three files (any names) and send `Settle this auction`; or from a terminal, `npm run agent -- cases/<your folder>`.
 
 ## 3. How to work out the right answer by hand
 

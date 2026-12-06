@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="ui-token" content="__UI_TOKEN__">
-<meta name="trueforge-url" content="__TRUEFORGE_URL__">
 <title>Chit Settlement Desk</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="app.css">
@@ -15,84 +14,72 @@
     <img src="mark.svg" alt="" width="34" height="34">
     <div>
       <div class="name">Chit Settlement Desk</div>
-      <div class="sub">Monthly auction settlement under the Chit Funds Act 1982, run by a TrueForge agent</div>
+      <div class="sub">An AI agent on TrueForge that settles chit auctions under the Chit Funds Act 1982</div>
     </div>
   </div>
   <div class="status">
+    <label class="modelpick" for="model"><span>Model</span><select id="model" title="Model used for the next conversation"></select></label>
     <span class="pill" id="tfPill"><i></i><span>Checking TrueForge</span></span>
-    <span class="pill muted" id="modelPill" hidden></span>
-    <a class="btn ghost" id="sessionLink" target="_blank" rel="noopener noreferrer" hidden>Open TrueForge session</a>
+    <a class="btn ghost" id="sessionLink" target="_blank" rel="noopener noreferrer" hidden>TrueForge session</a>
+    <button class="btn ghost" id="newChat" type="button">New chat</button>
   </div>
 </header>
 
 <main class="layout">
-  <aside class="rail">
-    <section class="card" aria-labelledby="inputTitle">
-      <h2 id="inputTitle">Auction input</h2>
-      <label class="field" for="folder">Input folder</label>
-      <select id="folder"></select>
-      <div class="files" id="fileSummary"></div>
-      <details class="upload" id="uploadBox">
-        <summary>Upload new CSV files</summary>
-        <p class="hint">Choose group.csv, members.csv and bids.csv together. Each file up to 512 KB.</p>
-        <label class="drop" for="fileInput" id="drop">
-          <input type="file" id="fileInput" accept=".csv,text/csv,text/plain" multiple>
-          <span>Drop the three files here, or click to choose</span>
-        </label>
-        <ul class="picked" id="picked"></ul>
-        <label class="field" for="label">Label (optional)</label>
-        <input id="label" type="text" maxlength="30" placeholder="for example judge-normal">
-        <button class="btn" id="uploadBtn" type="button" disabled>Add as input</button>
-        <p class="error" id="uploadError" role="alert"></p>
-      </details>
-      <label class="field">Instruction sent to the agent</label>
-      <div class="instruction" id="instruction">Settle the auction in …</div>
-      <div class="actions">
-        <button class="btn primary" id="runBtn" type="button">Run settlement</button>
-        <button class="btn danger ghost" id="stopBtn" type="button" hidden>Stop</button>
+  <section class="chatcol" aria-label="Conversation with the agent">
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <h2>Settle this month's auction</h2>
+        <ol class="how">
+          <li><b>Attach</b> the three CSV files: group settings, member register and bids. Any file names work.</li>
+          <li><b>Ask</b> the agent, for example "Settle this auction".</li>
+          <li><b>Approve</b> the payout and the dues notices. Nothing moves without you.</li>
+        </ol>
+        <div class="samplehead">Or try a sample</div>
+        <div class="samples" id="samples"></div>
       </div>
-      <p class="error" id="runError" role="alert"></p>
-    </section>
-
-    <section class="card" aria-labelledby="activityTitle">
-      <div class="cardhead">
-        <h2 id="activityTitle">Agent activity</h2>
-        <span class="meta" id="runMeta"></span>
-      </div>
-      <ol class="timeline" id="timeline">
-        <li class="empty">Choose an input and press Run settlement. Each tool call, the checker subagent and every approval appear here as they happen.</li>
-      </ol>
-    </section>
-  </aside>
-
-  <section class="main" aria-live="polite">
-    <div class="banner idle" id="banner">
-      <div class="btitle">No settlement yet</div>
-      <div class="btext">The rules engine computes every figure; the model explains and asks for approval. Click any amount to see the row it came from.</div>
     </div>
 
+    <div class="composer" id="composer">
+      <div class="chips" id="chips">
+        <button type="button" data-say="Settle this auction">Settle this auction</button>
+        <button type="button" data-say="Why was each rejected bid rejected?">Why were bids rejected?</button>
+        <button type="button" data-say="List each member's dues this month">Members' dues</button>
+      </div>
+      <div class="attached" id="attached"></div>
+      <form class="inputrow" id="form">
+        <label class="btn ghost attach" for="fileInput" title="Attach CSV files">Attach<input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/csv,text/plain" multiple></label>
+        <textarea id="text" rows="1" maxlength="2000" placeholder="Message the agent, for example: Settle this auction" aria-label="Message the agent"></textarea>
+        <button class="btn primary" id="sendBtn" type="submit">Send</button>
+        <button class="btn danger" id="stopBtn" type="button" hidden>Stop</button>
+      </form>
+      <p class="error" id="error" role="alert"></p>
+    </div>
+    <div class="dropzone" id="dropzone" hidden>Drop the CSV files to attach them</div>
+  </section>
+
+  <section class="main" aria-label="Settlement results">
+    <div class="banner idle" id="banner">
+      <div class="btitle">Results appear here</div>
+      <div class="btext">The rules engine computes every figure and the model explains it. Click any amount to open the file at the row it came from.</div>
+    </div>
     <div class="figs" id="figs"></div>
-
     <div class="checks" id="checks"></div>
-
     <section class="panel" id="bidsPanel" hidden>
       <div class="panelhead"><h3>Bids</h3><span class="meta" id="bidsMeta"></span></div>
       <div class="scroll"><table class="tbl" id="bidsTbl"></table></div>
     </section>
-
     <section class="panel" id="warnPanel" hidden>
       <div class="panelhead"><h3>Warnings</h3></div>
       <ul class="warnings" id="warnings"></ul>
     </section>
-
     <section class="panel" id="duesPanel" hidden>
       <div class="panelhead"><h3>Dues this month</h3><span class="meta" id="duesMeta"></span></div>
       <div class="scroll"><table class="tbl" id="duesTbl"></table></div>
     </section>
-
-    <section class="panel" id="summaryPanel" hidden>
-      <div class="panelhead"><h3>Agent's report</h3><span class="meta">final message from the TrueForge session</span></div>
-      <div class="md" id="summary"></div>
+    <section class="panel" id="filesPanel" hidden>
+      <div class="panelhead"><h3>Input files</h3><span class="meta" id="filesMeta"></span></div>
+      <div class="filebtns" id="fileBtns"></div>
     </section>
   </section>
 </main>

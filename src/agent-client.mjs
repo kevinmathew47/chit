@@ -2,16 +2,22 @@ import { TrueForge, isEventDelta, mergeEventDelta } from "@truefoundry/trueforge
 import { TRUEFORGE_URL, MCP_NAME, AGENT_NAME, modelConfig, agentManifest } from "./env.mjs";
 
 export const instructionFor = (folder) => `Settle the auction in ${folder}`;
+export const messageWithInput = (text, folder) => `${(text || "Settle this auction").trim()}\n\nInput folder: ${folder}`;
 
 const TRANSIENT = /high demand|overloaded|unavailable|rate.?limit|\b429\b|\b50[0-9]\b|timed? ?out|try again|ECONNRESET|socket hang up/i;
 const SWITCH_MODEL = /\b40[1-4]\b|credit|quota|insufficient|billing|api.?key|unauthori[sz]ed|forbidden|not.?found|no such model|invalid model|model.*(unavailable|not supported)|exceed/i;
 
-export async function modelChain(tf) {
-  const available = (await tf.models.list()).data.map((m) => m.name);
+export async function availableModels(tf = new TrueForge({ baseUrl: TRUEFORGE_URL })) {
+  return (await tf.models.list()).data.map((m) => m.name);
+}
+
+export async function modelChain(tf, preferred) {
+  const available = await availableModels(tf);
   if (process.env.MODEL_CHAIN) return process.env.MODEL_CHAIN.split(",").map((m) => m.trim()).filter(Boolean);
-  if (process.env.MODEL) return [process.env.MODEL];
+  if (process.env.MODEL && !preferred) return [process.env.MODEL];
   const order = (modelConfig().order ?? []).filter((m) => available.includes(m));
-  return [...new Set([...order, ...available])];
+  const head = preferred && available.includes(preferred) ? [preferred] : [];
+  return [...new Set([...head, ...order, ...available])];
 }
 
 export async function pickModel(tf) {
@@ -39,24 +45,29 @@ function resolveCalls(event, events) {
   });
 }
 
-async function runOnModel(tf, model, { instruction, decide, onEvent }) {
-  const spec = agentManifest(model).manifest;
-  const { data } = await tf.sessions.create({ agent: { spec } });
-  const sessionId = data.id;
-  onEvent?.({ type: "session", sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model });
+export async function createConversation({ decide, onEvent, preferredModel } = {}) {
+  const tf = new TrueForge({ baseUrl: TRUEFORGE_URL, timeoutInSeconds: 900, maxRetries: 0 });
+  const chain = await modelChain(tf, preferredModel);
+  if (!chain.length) throw new Error("No model is configured in TrueForge. Add a key to .env and run npm start again.");
+  let idx = 0, sessionId = null, turns = 0;
+  let events = new Map(), pending = [], turnId, lastEventId;
+  const toolCalls = [];
 
-  const events = new Map();
-  const pending = [];
-  let turnId, lastEventId;
+  const open = async () => {
+    const { data } = await tf.sessions.create({ agent: { spec: agentManifest(chain[idx]).manifest } });
+    sessionId = data.id;
+    events = new Map();
+    pending = [];
+    turns = 0;
+    onEvent?.({ type: "session", sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model: chain[idx] });
+  };
 
   const consume = async (stream) => {
     for await (const ev of stream) {
       lastEventId = ev.id;
       if (ev.type === "turn.created") turnId = ev.turnId;
-      if (isEventDelta(ev)) {
-        const base = events.get(ev.id);
-        if (base) mergeEventDelta(base, ev);
-      } else events.set(ev.id, ev);
+      if (isEventDelta(ev)) { const base = events.get(ev.id); if (base) mergeEventDelta(base, ev); }
+      else events.set(ev.id, ev);
       onEvent?.(ev);
       if (ev.type === "tool.approval_required" || ev.type === "tool.response_required") pending.push(ev);
       if (ev.type === "turn.update" && ev.state?.status === "paused") return "paused";
@@ -76,11 +87,8 @@ async function runOnModel(tf, model, { instruction, decide, onEvent }) {
       const answers = [];
       for (const call of calls) {
         const d = await decide(call);
-        if (call.kind === "approval") {
-          answers.push({ type: "user.tool_approval", threadId: call.threadId, toolCallId: call.id, approval: d.allow ? { status: "allow" } : { status: "deny", reason: d.reason ?? "Denied by the user." } });
-        } else {
-          answers.push({ type: "user.tool_response", threadId: call.threadId, toolCallId: call.id, content: d.content ?? "" });
-        }
+        if (call.kind === "approval") answers.push({ type: "user.tool_approval", threadId: call.threadId, toolCallId: call.id, approval: d.allow ? { status: "allow" } : { status: "deny", reason: d.reason ?? "Denied by the user." } });
+        else answers.push({ type: "user.tool_response", threadId: call.threadId, toolCallId: call.id, content: d.content ?? "" });
       }
       const resume = await tf.sessions.subscribeToTurn(sessionId, turnId, { afterEventId: lastEventId }, { timeoutInSeconds: 900 });
       await tf.sessions.createTurnEvents(sessionId, turnId, { events: answers });
@@ -89,41 +97,56 @@ async function runOnModel(tf, model, { instruction, decide, onEvent }) {
     return result;
   };
 
-  let result;
-  try { result = await runTurn(instruction); }
-  catch (e) { result = { status: "error", message: e.message }; }
-  for (let attempt = 1; attempt <= 4 && result.status === "error" && TRANSIENT.test(result.message ?? "") && !SWITCH_MODEL.test(result.message ?? ""); attempt++) {
-    const wait = 4000 * attempt;
-    onEvent?.({ type: "retry", attempt, wait, reason: result.message });
-    await new Promise((r) => setTimeout(r, wait));
-    try { result = await runTurn("The model service failed for a moment. Continue the task from where you stopped. Do not repeat actions that already succeeded."); }
-    catch (e) { result = { status: "error", message: e.message }; }
-  }
-  const toolCalls = [];
-  for (const ev of events.values()) {
-    if (ev.type !== "model.message") continue;
-    for (const tc of ev.toolCalls ?? []) {
-      let n = tc.toolInfo?.name ?? tc.function?.name;
-      if (n === "call_tool") n = parseArgs(tc.function?.arguments).tool_name ?? n;
-      toolCalls.push(n);
+  const collectCalls = () => {
+    const names = [];
+    for (const ev of events.values()) {
+      if (ev.type !== "model.message") continue;
+      for (const tc of ev.toolCalls ?? []) {
+        let n = tc.toolInfo?.name ?? tc.function?.name;
+        if (n === "call_tool") n = parseArgs(tc.function?.arguments).tool_name ?? n;
+        names.push(n);
+      }
     }
-  }
-  return { ...result, sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model, toolCalls };
+    return names;
+  };
+
+  const send = async (text) => {
+    if (!sessionId) await open();
+    const t0 = Date.now();
+    let result;
+    for (;;) {
+      try { result = await runTurn(text); } catch (e) { result = { status: "error", message: e.message }; }
+      for (let attempt = 1; attempt <= 4 && result.status === "error" && TRANSIENT.test(result.message ?? "") && !SWITCH_MODEL.test(result.message ?? ""); attempt++) {
+        const wait = 4000 * attempt;
+        onEvent?.({ type: "retry", attempt, wait, reason: result.message });
+        await new Promise((r) => setTimeout(r, wait));
+        try { result = await runTurn("The model service failed for a moment. Continue from where you stopped. Do not repeat actions that already succeeded."); }
+        catch (e) { result = { status: "error", message: e.message }; }
+      }
+      const canSwitch = result.status === "error" && SWITCH_MODEL.test(result.message ?? "") && turns === 0 && idx < chain.length - 1;
+      if (!canSwitch) break;
+      onEvent?.({ type: "fallback", from: chain[idx], to: chain[idx + 1], reason: result.message });
+      idx++;
+      await open();
+    }
+    turns++;
+    const calls = collectCalls();
+    toolCalls.splice(0, toolCalls.length, ...calls);
+    return { ...result, sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model: chain[idx], toolCalls: [...calls], seconds: (Date.now() - t0) / 1000 };
+  };
+
+  return {
+    send,
+    get sessionId() { return sessionId; },
+    get model() { return chain[idx]; },
+    get url() { return sessionId ? `${TRUEFORGE_URL}/sessions/${sessionId}` : null; },
+    async cancel() { if (sessionId) { try { await tf.sessions.cancel(sessionId, {}, { timeoutInSeconds: 5, maxRetries: 0 }); } catch {} } },
+  };
 }
 
-export async function runAgent({ instruction, decide, onEvent }) {
-  const tf = new TrueForge({ baseUrl: TRUEFORGE_URL, timeoutInSeconds: 900, maxRetries: 0 });
-  const chain = await modelChain(tf);
-  if (!chain.length) throw new Error("No model configured in TrueForge. Fill in .env and run npm start.");
-  let last;
-  const tried = [];
-  for (let i = 0; i < chain.length; i++) {
-    last = await runOnModel(tf, chain[i], { instruction, decide, onEvent });
-    tried.push(last.toolCalls);
-    if (last.status !== "error" || !SWITCH_MODEL.test(last.message ?? "") || i === chain.length - 1) break;
-    onEvent?.({ type: "fallback", from: chain[i], to: chain[i + 1], reason: last.message });
-  }
-  return { ...last, toolCalls: tried.flat(), modelsTried: chain.slice(0, tried.length) };
+export async function runAgent({ instruction, decide, onEvent, preferredModel }) {
+  const conv = await createConversation({ decide, onEvent, preferredModel });
+  return conv.send(instruction);
 }
 
 export { MCP_NAME, AGENT_NAME };

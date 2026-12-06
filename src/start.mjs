@@ -6,7 +6,6 @@ import { TrueForge } from "@truefoundry/trueforge-sdk";
 import { ROOT, TRUEFORGE_URL, MCP_PORT, MCP_NAME, AGENT_NAME, modelConfig, agentManifest } from "./env.mjs";
 import { startMcpServer } from "./mcp-server.mjs";
 import { startUiServer } from "./ui-server.mjs";
-import { runAgent, instructionFor } from "./agent-client.mjs";
 
 const log = (...a) => console.log("[start]", ...a);
 const up = async () => {
@@ -110,7 +109,7 @@ if (!model) {
   log(`agent "${AGENT_NAME}" saved with model ${model}`);
 }
 
-const ui = await startUiServer(Number(process.env.UI_PORT || 8793), { runAgent, instructionFor });
+const ui = await startUiServer(Number(process.env.UI_PORT || 8793));
 log(`Settlement desk (web interface): ${ui.url}`);
 log("");
 log(`Ready. Open ${TRUEFORGE_URL}, start a session with the "${AGENT_NAME}" agent and type, for example:`);

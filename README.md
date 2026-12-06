@@ -24,7 +24,14 @@ cp .env.example .env        # Windows: copy .env.example .env, then add a model 
 npm start                   # starts TrueForge and the tool server, registers the agent. Keep it open.
 ```
 
-Then open the **Settlement Desk** at http://127.0.0.1:8793. Choose an input folder (or upload three CSV files), press **Run settlement**, and approve or deny the payout and the dues notices on the approval cards. Click any amount, bid or warning to open the source file at that row. **Open TrueForge session** shows the same run, with its turns, tool calls and the checker subagent, in the TrueForge dashboard.
+Then open the **Settlement Desk** at http://127.0.0.1:8793:
+
+1. **Attach** the three CSV files (drag them onto the chat or press Attach; any file names work, the desk recognises each file by its columns), or pick a sample.
+2. **Type** `Settle this auction` and press Send.
+3. **Approve or deny** the payout and the dues notices on the cards in the chat.
+4. **Ask follow-ups** in the same conversation, such as "Why was bid 3 rejected?".
+
+The results panel shows every figure; click any amount, bid or warning to open the source file at that row. Every rupee amount in the agent's reply is checked against the tool results: matches are underlined in green, and anything the tools did not produce is highlighted in red. Choose the model in the header; the other configured models stay as automatic fallbacks. **TrueForge session** opens the same conversation, with its turns, tool calls and the checker subagent, in the TrueForge dashboard.
 
 You can also use the TrueForge dashboard directly at http://localhost:8790 (**Agents → chit-settlement-agent → Chat**) and type `Settle the auction in cases/sample_1_normal`, or a second terminal:
 
@@ -84,7 +91,12 @@ The agent can read anything it is given but can change nothing without a person,
 | Leaked keys | Keys only in `.env` (git-ignored); `.env.example` has none; TrueForge stores them redacted |
 | Vulnerable dependencies | `npm audit` reports 0 vulnerabilities |
 
-`npm run security` runs 34 attack checks against both servers and the money tools.
+| Oversized or hostile chat input | 2,000-character messages, at most 6 files, files recognised by content and binary content refused |
+| Choosing a model that is not configured | The model picker only accepts models registered in TrueForge; keys are never entered in the browser |
+| The model misquoting a figure in its reply | Every rupee amount in the reply is checked against the tool results and mismatches are flagged in red |
+| Paying the same auction twice | Payouts and notices are recorded against a fingerprint of the input files and refused if repeated |
+
+`npm run security` runs 45 attack checks against both servers, the chat API and the money tools.
 
 ## Tests
 
@@ -93,7 +105,7 @@ npm test             # 62 cases, engine only: offline, free, under a second
 npm run robustness   # 19 messy file formats must give the same answer
 npm run edge         # 18 logic edge cases (last month, exact cap, empty bids, 500 tickets...)
 npm run mutation     # plants 7 bugs in a copy of the engine and checks the tests catch them
-npm run security     # 34 attack checks on the servers and the money tools
+npm run security     # 45 attack checks on the servers, chat API and money tools
 npm run test:all     # all of the above
 npm run eval:quick   # one case per type (27) through the full agent in TrueForge
 npm run eval         # all 62 cases through the full agent
@@ -107,7 +119,7 @@ The expected answers are produced by `scripts/make-cases.mjs` from how each case
 | Messy formats (semicolons, odd headers, P/NP, "nil", Rs., 09 vs 9, wide group file) | 19/19 |
 | Logic edge cases | 18/18 |
 | Planted bugs caught by the tests | 7/7 |
-| Security attack checks | 34/34 |
+| Security attack checks | 45/45 |
 | Full agent, one case per type (27), Qwen 3.8 Flash via OpenRouter | 27/27, about 20 s and 15k tokens per case |
 | Model cost for those 27 agent runs | USD 0.035 in total |
 

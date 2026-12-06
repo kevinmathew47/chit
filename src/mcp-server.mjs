@@ -31,7 +31,7 @@ function inputPath(p, { csv = false } = {}) {
   return abs;
 }
 const MONEY = new Set(["instalment", "gross_chit_amount", "discount", "net_chit_amount", "commission", "distributable_discount", "share_of_discount_per_ticket", "rounding_residue_to_foreman", "total_collections", "amount", "discount_cap", "future_subscriptions_deducted", "share_of_discount", "due_this_month", "arrears", "total_payable"]);
-const json = (o) => JSON.stringify(o, (k, v) => (MONEY.has(k) && typeof v === "number" ? inr(v) : v), 1);
+const json = (o) => JSON.stringify(o, (k, v) => (MONEY.has(k) && typeof v === "number" ? inr(v) : v));
 
 function listInputs() {
   const found = [];

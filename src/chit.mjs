@@ -342,3 +342,15 @@ export function readNormalized(dir) {
   const pct = (v) => Number(String(v ?? "").replace("%", "").trim());
   return { tickets: Number(g.tickets), instalment: toPaise(g.instalment), duration: Number(g.duration_months), month: Number(g.auction_month), commissionPct: pct(g.commission_pct), maxDiscountPct: pct(g.max_discount_pct), shareTo: String(g.share_of_discount_to || "all").toLowerCase(), lotWinner: normTicket(g.lot_winner_ticket), members, bids };
 }
+
+export function classifyCsv(text) {
+  const rows = parseCsv(String(text ?? ""));
+  if (!rows.length) return null;
+  const head = rows[0].map(norm);
+  const knownKeys = (cells) => cells.filter((c) => GROUP_KEYS.includes(groupKey(c))).length;
+  if (head[0] === "key" || (rows.every((r) => r.length <= 3) && knownKeys(rows.map((r) => r[0] ?? "")) >= 4) || knownKeys(rows[0]) >= 5) return "group.csv";
+  const cols = mapColumns(head, ["ticket_no", "discount", "status", "arrears"]);
+  if (cols.discount !== undefined && cols.ticket_no !== undefined) return "bids.csv";
+  if (cols.status !== undefined || cols.arrears !== undefined) return "members.csv";
+  return null;
+}
