@@ -1,0 +1,10 @@
+{
+  "note": "every bid is invalid: no winner, ask the foreman",
+  "ok": true,
+  "status": "NEEDS_DECISION",
+  "decision": "NO_VALID_BID",
+  "bid_verdicts": {
+    "1": "PRIZED_SUBSCRIBER",
+    "2": "UNKNOWN_TICKET"
+  }
+}

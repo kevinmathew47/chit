@@ -1,0 +1,26 @@
+{
+  "note": "share of discount does not divide evenly: residue to the foreman",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "6",
+  "figures": {
+    "gross_chit_amount": 2100000,
+    "discount": 350000,
+    "net_chit_amount": 1750000,
+    "commission": 84000,
+    "share_of_discount_per_ticket": 38000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 1834000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 850000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "SUPERSEDED"
+  },
+  "warning_mentions": []
+}

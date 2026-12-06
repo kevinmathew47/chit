@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Zacharia Iyer,non_prized,0,yes,no
+2,Cicily Pillai,non_prized,0,no,yes
+3,Uma Iyer,prized,0,no,no
+4,Meera Thomas,non_prized,0,yes,no
+5,Yamuna Kurian,non_prized,0,yes,no
+6,Tomy Nair,non_prized,0,yes,yes
+7,Anitha Pillai,prized,0,yes,yes

@@ -1,0 +1,24 @@
+{
+  "note": "winner gave no security and no consent: payout on hold",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "8",
+  "figures": {
+    "gross_chit_amount": 6500000,
+    "discount": 2350000,
+    "net_chit_amount": 4150000,
+    "commission": 260000,
+    "share_of_discount_per_ticket": 160769,
+    "rounding_residue_to_foreman": 3,
+    "total_collections": 4410003
+  },
+  "payout": {
+    "status": "HOLD",
+    "amount": 0
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID"
+  },
+  "warning_mentions": []
+}

@@ -1,0 +1,25 @@
+{
+  "note": "same ticket bids twice: only the higher bid counts",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "5",
+  "figures": {
+    "gross_chit_amount": 15000000,
+    "discount": 5120000,
+    "net_chit_amount": 9880000,
+    "commission": 750000,
+    "share_of_discount_per_ticket": 291333,
+    "rounding_residue_to_foreman": 5,
+    "total_collections": 10630005
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 8880000
+  },
+  "bid_verdicts": {
+    "1": "SUPERSEDED",
+    "2": "VALID",
+    "3": "VALID"
+  },
+  "warning_mentions": []
+}

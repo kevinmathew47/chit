@@ -1,0 +1,25 @@
+{
+  "note": "no security, consent to deduct future subscriptions",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "17",
+  "figures": {
+    "gross_chit_amount": 23000000,
+    "discount": 6500000,
+    "net_chit_amount": 16500000,
+    "commission": 1150000,
+    "share_of_discount_per_ticket": 232608,
+    "rounding_residue_to_foreman": 16,
+    "total_collections": 17650016
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 15500000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID"
+  },
+  "warning_mentions": []
+}

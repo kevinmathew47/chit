@@ -1,0 +1,9 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Faisal George,non_prized,0,no,no
+2,Kavya Joseph,prized,0,yes,no
+3,Sneha Pillai,prized,0,yes,yes
+4,Lijo Joseph,prized,0,yes,yes
+5,Faisal Iyer,non_prized,0,yes,yes
+6,Biju Mathew,prized,0,yes,no
+7,Yamuna Kurian,non_prized,0,yes,no
+8,Oommen Varghese,prized,0,yes,yes

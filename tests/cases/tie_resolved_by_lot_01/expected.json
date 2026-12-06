@@ -1,0 +1,26 @@
+{
+  "note": "tie with the lot result recorded in group.csv",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "10",
+  "figures": {
+    "gross_chit_amount": 5500000,
+    "discount": 1650000,
+    "net_chit_amount": 3850000,
+    "commission": 220000,
+    "share_of_discount_per_ticket": 130000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 4070000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 3850000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID"
+  },
+  "warning_mentions": [
+    "lot"
+  ]
+}

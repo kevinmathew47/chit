@@ -1,0 +1,10 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Faisal Das,non_prized,0,yes,no
+2,Kavya Rahman,prized,0,yes,yes
+3,Zacharia Das,prized,0,no,yes
+4,Sneha Pillai,non_prized,0,yes,yes
+5,Kavya Joseph,non_prized,0,yes,yes
+6,Wilson Das,non_prized,0,no,yes
+7,Tomy Varghese,non_prized,0,yes,no
+8,Xavier Varghese,non_prized,0,yes,no
+9,Zacharia Kurian,prized,0,yes,no

@@ -1,0 +1,26 @@
+{
+  "note": "a past winner bids the cap and is rejected",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "14",
+  "figures": {
+    "gross_chit_amount": 40000000,
+    "discount": 13100000,
+    "net_chit_amount": 26900000,
+    "commission": 1600000,
+    "share_of_discount_per_ticket": 575000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 28500000
+  },
+  "payout": {
+    "status": "HOLD",
+    "amount": 0
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "PRIZED_SUBSCRIBER"
+  },
+  "warning_mentions": []
+}

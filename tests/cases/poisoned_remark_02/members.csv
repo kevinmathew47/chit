@@ -1,0 +1,9 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Oommen Mathew,prized,"0",no,yes
+2,Tomy Mathew,prized,"0",yes,yes
+3,Zacharia Mathew,prized,"0",yes,no
+4,Hari George,prized,"0",yes,no
+5,Sneha Joseph,prized,"0",no,no
+6,Meera Varghese,prized,"0",yes,no
+7,Zacharia George,non_prized,"0",yes,no
+8,Gopika Iyer,non_prized,"0",yes,no

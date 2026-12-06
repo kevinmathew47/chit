@@ -1,0 +1,7 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Yamuna Mathew,prized,0,yes,yes
+2,Faisal George,prized,0,no,no
+3,Anitha George,non_prized,0,yes,yes
+4,Faisal Menon,non_prized,0,no,no
+5,Priya Rahman,non_prized,0,yes,yes
+6,Deepak Kurian,prized,0,no,no

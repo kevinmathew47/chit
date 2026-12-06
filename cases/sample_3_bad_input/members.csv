@@ -1,0 +1,11 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Meera Menon,prized,0,yes,no
+2,Rahul Pillai,non_prized,0,yes,no
+3,Sneha George,prized,0,yes,no
+4,Tomy Kurian,non_prized,0,no,yes
+5,Uma Iyer,non_prized,0,yes,no
+6,Vinod Das,prized,0,yes,no
+7,Wilson Thomas,non_prized,0,no,no
+8,Xavier Joseph,non_prized,0,yes,yes
+9,Yamuna Nair,non_prized,0,yes,no
+10,Zacharia Mathew,non_prized,0,no,yes

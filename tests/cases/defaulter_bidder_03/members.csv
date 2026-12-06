@@ -1,0 +1,7 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Uma Mathew,prized,0,yes,yes
+2,Elsa Pillai,non_prized,5000,no,no
+3,Vinod Rahman,non_prized,0,no,no
+4,Lijo Joseph,prized,0,yes,no
+5,Oommen Menon,non_prized,0,yes,yes
+6,Elsa Thomas,prized,0,yes,yes

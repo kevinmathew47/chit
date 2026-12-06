@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-639-H
+tickets,20
+instalment,"50,000"
+duration_months,20
+auction_month,3
+commission_pct,4
+max_discount_pct,35
+subscribers_present,9
+share_of_discount_to,all
+auction_date,2026-12-05

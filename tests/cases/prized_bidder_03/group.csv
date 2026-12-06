@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-851-F
+tickets,20
+instalment,20000
+duration_months,20
+auction_month,16
+commission_pct,4
+max_discount_pct,35
+subscribers_present,6
+share_of_discount_to,all
+auction_date,2026-12-05

@@ -1,0 +1,15 @@
+{
+  "note": "two bids tie at the maximum: stop and ask for the lot result",
+  "ok": true,
+  "status": "NEEDS_DECISION",
+  "decision": "TIE_NEEDS_LOT",
+  "tied_tickets": [
+    "1",
+    "2"
+  ],
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID"
+  }
+}

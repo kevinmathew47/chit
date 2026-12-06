@@ -1,0 +1,8 @@
+{
+  "note": "members.csv without a status column: stop",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "status"
+  ]
+}

@@ -1,0 +1,12 @@
+ticket_no,member_name,prize_flag,arrears,security_furnished,deduct_future
+1,Gopika Joseph,non_prized,"0",no,yes
+2,Gopika Nair,non_prized,"0",yes,no
+3,Meera Thomas,prized,"0",yes,no
+4,Uma Nair,prized,"0",no,no
+5,Wilson Mathew,non_prized,"0",yes,no
+6,Anitha Varghese,prized,"0",yes,no
+7,Jomon Iyer,non_prized,"0",yes,no
+8,Vinod Pillai,prized,"0",no,no
+9,Meera Kurian,prized,"0",yes,yes
+10,Anitha Varghese,non_prized,"0",yes,no
+11,Indu Mathew,prized,"0",yes,no

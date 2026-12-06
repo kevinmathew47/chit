@@ -1,0 +1,23 @@
+{
+  "name": "chit-settlement-agent",
+  "version": "0.1.0",
+  "description": "Chit fund auction settlement agent on TrueForge: validates bids, settles the auction with row-cited figures, pays out only after approval",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/start.mjs",
+    "agent": "node src/run.mjs",
+    "test": "node src/eval.mjs",
+    "mutation": "node scripts/mutation-check.mjs",
+    "make-cases": "node scripts/make-cases.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@truefoundry/trueforge-sdk": "^0.185.0",
+    "zod": "^3.25.76"
+  },
+  "engines": {
+    "node": ">=22.14"
+  }
+}

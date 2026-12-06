@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Oommen Nair,non_prized,0,yes,no
+2,Elsa Nair,non_prized,0,no,no
+3,Tomy Rahman,non_prized,0,no,no
+4,Anitha Rahman,non_prized,0,yes,no
+5,Sneha Rahman,prized,0,yes,yes
+6,Priya Thomas,non_prized,0,yes,yes
+7,Tomy Mathew,prized,0,no,no

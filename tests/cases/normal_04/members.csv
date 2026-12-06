@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Vinod Mathew,non_prized,0,yes,no
+2,Cicily Pillai,prized,0,no,no
+3,Yamuna George,prized,0,yes,yes
+4,Hari Rahman,prized,0,yes,yes
+5,Anitha Rahman,prized,0,no,no
+6,Jomon Nair,prized,0,yes,yes
+7,Anitha Mathew,non_prized,0,no,yes

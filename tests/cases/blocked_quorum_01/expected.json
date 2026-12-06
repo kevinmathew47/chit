@@ -1,0 +1,8 @@
+{
+  "note": "fewer than two subscribers at the draw: stop",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "two"
+  ]
+}

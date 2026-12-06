@@ -1,0 +1,18 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Tomy Iyer,prized,"0",no,yes
+2,Zacharia Nair,prized,"0",no,yes
+3,Indu George,prized,"0",yes,no
+4,Priya Joseph,non_prized,"0",yes,no
+5,Jomon Thomas,prized,"0",yes,yes
+6,Yamuna Kurian,prized,"0",yes,no
+7,Yamuna Menon,non_prized,"0",no,yes
+8,Xavier Thomas,prized,"0",no,no
+9,Vinod George,prized,"0",no,yes
+10,Zacharia Varghese,prized,"0",yes,no
+11,Kavya Joseph,non_prized,"0",no,no
+12,Xavier Varghese,non_prized,"0",no,no
+13,Tomy Nair,non_prized,"0",no,yes
+14,Sneha Joseph,prized,"0",yes,no
+15,Lijo Rahman,prized,"0",yes,yes
+16,Anitha Iyer,prized,"0",no,no
+17,Oommen Nair,prized,"0",yes,yes

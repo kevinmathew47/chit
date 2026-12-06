@@ -1,0 +1,11 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Hari Varghese,non_prized,0,yes,yes
+2,Sneha George,prized,0,yes,yes
+3,Lijo Mathew,prized,0,yes,yes
+4,Deepak Pillai,prized,0,no,no
+5,Anitha Kurian,prized,0,no,no
+6,Jomon Mathew,prized,0,no,yes
+7,Hari Joseph,non_prized,0,yes,no
+8,Anitha Thomas,non_prized,0,yes,no
+9,Nithin George,non_prized,0,yes,no
+10,Yamuna Mathew,prized,0,yes,yes

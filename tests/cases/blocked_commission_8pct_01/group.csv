@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-193-A
+tickets,25
+instalment,5000
+duration_months,25
+auction_month,23
+commission_pct,8
+max_discount_pct,30
+subscribers_present,10
+share_of_discount_to,all
+auction_date,2026-12-05

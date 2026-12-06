@@ -1,0 +1,8 @@
+{
+  "note": "a non-numeric arrears value: stop",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "arrears"
+  ]
+}

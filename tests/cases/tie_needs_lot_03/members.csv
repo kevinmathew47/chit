@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Anitha Rahman,non_prized,"0",no,no
+2,Wilson George,non_prized,"0",no,yes
+3,Elsa Menon,non_prized,"0",yes,no
+4,Uma Rahman,non_prized,"0",yes,yes
+5,Priya Iyer,prized,"0",no,yes
+6,Zacharia Joseph,prized,"0",yes,no
+7,Priya George,prized,"0",yes,no

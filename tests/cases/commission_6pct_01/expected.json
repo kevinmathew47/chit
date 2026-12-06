@@ -1,0 +1,26 @@
+{
+  "note": "6% commission is allowed only after the 2019 amendment: warn",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "2",
+  "figures": {
+    "gross_chit_amount": 4500000,
+    "discount": 1300000,
+    "net_chit_amount": 3200000,
+    "commission": 270000,
+    "share_of_discount_per_ticket": 114444,
+    "rounding_residue_to_foreman": 4,
+    "total_collections": 3470004
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 3200000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID"
+  },
+  "warning_mentions": [
+    "2019"
+  ]
+}

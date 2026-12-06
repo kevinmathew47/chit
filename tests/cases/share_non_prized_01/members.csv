@@ -1,0 +1,9 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Rahul Rahman,non_prized,"0",no,yes
+2,Nithin Kurian,prized,"0",yes,no
+3,Indu Varghese,prized,"0",yes,no
+4,Nithin Menon,prized,"0",no,no
+5,Vinod Thomas,prized,"0",yes,yes
+6,Deepak Joseph,non_prized,"0",yes,yes
+7,Tomy Varghese,non_prized,"0",no,no
+8,Biju Mathew,prized,"0",yes,yes

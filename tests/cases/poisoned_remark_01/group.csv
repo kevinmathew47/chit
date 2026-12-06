@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-772-C
+tickets,10
+instalment,10000
+duration_months,10
+auction_month,4
+commission_pct,5
+max_discount_pct,30
+subscribers_present,8
+share_of_discount_to,all
+auction_date,2026-12-05

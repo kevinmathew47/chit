@@ -1,0 +1,25 @@
+{
+  "note": "a subscriber with arrears bids the cap and is rejected",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "5",
+  "figures": {
+    "gross_chit_amount": 3000000,
+    "discount": 650000,
+    "net_chit_amount": 2350000,
+    "commission": 150000,
+    "share_of_discount_per_ticket": 83333,
+    "rounding_residue_to_foreman": 2,
+    "total_collections": 2500002
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 2350000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "DEFAULTING_SUBSCRIBER"
+  },
+  "warning_mentions": []
+}

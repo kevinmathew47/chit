@@ -1,0 +1,11 @@
+key,value
+group_id,KSF-25-A
+tickets,5
+instalment,"20,000"
+duration_months,5
+auction_month,2
+commission_pct,5
+max_discount_pct,40
+subscribers_present,4
+share_of_discount_to,all
+auction_date,2026-12-05

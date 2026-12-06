@@ -1,0 +1,14 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Biju Thomas,prized,0,yes,no
+2,Rahul Rahman,prized,0,yes,yes
+3,Tomy Menon,prized,0,yes,no
+4,Uma Varghese,prized,0,yes,no
+5,Indu Kurian,prized,0,yes,yes
+6,Yamuna Das,prized,0,yes,no
+7,Deepak Kurian,prized,0,no,no
+8,Wilson Kurian,non_prized,0,no,no
+9,Lijo George,prized,0,no,yes
+10,Gopika Nair,non_prized,0,yes,yes
+11,Deepak Kurian,prized,0,no,no
+12,Wilson Mathew,prized,0,yes,yes
+13,Gopika Nair,prized,0,no,yes

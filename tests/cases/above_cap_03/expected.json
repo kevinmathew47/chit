@@ -1,0 +1,26 @@
+{
+  "note": "one bid above the discount cap is rejected",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "5",
+  "figures": {
+    "gross_chit_amount": 30000000,
+    "discount": 11650000,
+    "net_chit_amount": 18350000,
+    "commission": 1500000,
+    "share_of_discount_per_ticket": 1691666,
+    "rounding_residue_to_foreman": 4,
+    "total_collections": 19850004
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 18350000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "ABOVE_CAP"
+  },
+  "warning_mentions": []
+}

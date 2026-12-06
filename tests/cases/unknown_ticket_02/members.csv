@@ -1,0 +1,12 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Oommen Pillai,prized,0,yes,no
+2,Priya Mathew,prized,0,yes,no
+3,Elsa Das,prized,0,yes,no
+4,Lijo George,non_prized,0,yes,yes
+5,Deepak Iyer,prized,0,yes,yes
+6,Priya Varghese,prized,0,no,no
+7,Vinod Mathew,prized,0,no,no
+8,Kavya Iyer,prized,0,no,no
+9,Lijo Menon,non_prized,0,yes,yes
+10,Anitha Menon,non_prized,0,yes,no
+11,Indu Rahman,prized,0,yes,yes

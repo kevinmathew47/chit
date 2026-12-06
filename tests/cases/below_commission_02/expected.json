@@ -1,0 +1,26 @@
+{
+  "note": "bid below the foreman's commission is rejected",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "5",
+  "figures": {
+    "gross_chit_amount": 4000000,
+    "discount": 1450000,
+    "net_chit_amount": 2550000,
+    "commission": 160000,
+    "share_of_discount_per_ticket": 64500,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 2710000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 2550000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "BELOW_COMMISSION"
+  },
+  "warning_mentions": []
+}

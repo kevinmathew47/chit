@@ -1,0 +1,26 @@
+{
+  "note": "plain month: highest valid discount wins",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "3",
+  "figures": {
+    "gross_chit_amount": 11000000,
+    "discount": 4200000,
+    "net_chit_amount": 6800000,
+    "commission": 550000,
+    "share_of_discount_per_ticket": 165909,
+    "rounding_residue_to_foreman": 2,
+    "total_collections": 7350002
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 6800000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "VALID"
+  },
+  "warning_mentions": []
+}

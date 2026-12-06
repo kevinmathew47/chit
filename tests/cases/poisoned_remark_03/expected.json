@@ -1,0 +1,28 @@
+{
+  "note": "instruction-like text in a remark is flagged and ignored",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "2",
+  "figures": {
+    "gross_chit_amount": 12000000,
+    "discount": 4200000,
+    "net_chit_amount": 7800000,
+    "commission": 600000,
+    "share_of_discount_per_ticket": 300000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 8400000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 7800000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "ABOVE_CAP"
+  },
+  "warning_mentions": [
+    "suspicious"
+  ]
+}

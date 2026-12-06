@@ -1,0 +1,11 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Faisal Rahman,prized,0,yes,yes
+2,Rahul Joseph,non_prized,0,no,no
+3,Sneha Nair,non_prized,0,yes,no
+4,Indu Varghese,non_prized,0,yes,yes
+5,Zacharia Nair,non_prized,0,yes,yes
+6,Tomy Das,prized,0,no,yes
+7,Nithin Pillai,prized,0,no,no
+8,Gopika Mathew,non_prized,0,yes,no
+9,Biju Joseph,non_prized,0,no,yes
+10,Yamuna Pillai,non_prized,0,no,yes

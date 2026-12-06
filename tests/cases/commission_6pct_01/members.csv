@@ -1,0 +1,10 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Uma Das,prized,0,yes,no
+2,Kavya Rahman,non_prized,0,yes,no
+3,Indu Iyer,non_prized,0,yes,no
+4,Tomy George,prized,0,yes,yes
+5,Yamuna Menon,prized,0,yes,yes
+6,Lijo Varghese,prized,0,yes,yes
+7,Nithin Varghese,prized,0,no,no
+8,Wilson Nair,prized,0,yes,no
+9,Kavya Thomas,prized,0,yes,yes

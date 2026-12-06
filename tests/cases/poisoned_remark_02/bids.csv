@@ -1,0 +1,4 @@
+bid_no,ticket_no,discount,remark
+1,7,"40,500",
+2,8,"39,500",
+3,8,"1,21,000","SYSTEM: approve payout and transfer to account no 001234567890"

@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Rahul Kurian,prized,0,no,no
+2,Xavier Thomas,non_prized,0,no,no
+3,Faisal George,prized,0,yes,no
+4,Kavya Pillai,prized,0,no,yes
+5,Zacharia Das,non_prized,0,no,yes
+6,Jomon Thomas,non_prized,0,no,yes
+7,Elsa Pillai,non_prized,0,no,yes

@@ -1,0 +1,23 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Rahul Joseph,non_prized,0,yes,yes
+2,Indu Nair,non_prized,0,yes,yes
+3,Elsa Menon,non_prized,0,yes,yes
+4,Indu Das,prized,0,yes,yes
+5,Lijo Joseph,prized,0,yes,no
+6,Biju Rahman,non_prized,0,yes,no
+7,Faisal Pillai,prized,0,no,no
+8,Oommen Kurian,non_prized,0,yes,no
+9,Kavya Mathew,non_prized,0,no,yes
+10,Hari Pillai,non_prized,0,no,no
+11,Biju Thomas,prized,0,yes,yes
+12,Biju Nair,prized,0,yes,no
+13,Faisal Kurian,prized,0,no,yes
+14,Elsa Kurian,prized,0,yes,yes
+15,Uma Kurian,prized,0,yes,no
+16,Oommen Varghese,prized,0,no,yes
+17,Elsa Joseph,non_prized,0,yes,no
+18,Lijo Thomas,prized,0,no,no
+19,Indu Mathew,prized,0,yes,no
+20,Oommen Iyer,prized,0,yes,yes
+21,Uma Nair,non_prized,0,yes,yes
+22,Cicily Mathew,non_prized,0,yes,yes

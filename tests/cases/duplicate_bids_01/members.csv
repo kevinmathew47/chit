@@ -1,0 +1,16 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Kavya Kurian,prized,0,yes,yes
+2,Deepak Kurian,prized,0,no,no
+3,Indu Varghese,prized,0,yes,no
+4,Faisal Iyer,prized,0,yes,no
+5,Faisal Joseph,non_prized,0,no,yes
+6,Jomon Pillai,prized,0,no,no
+7,Yamuna Mathew,prized,0,yes,no
+8,Hari Das,prized,0,yes,yes
+9,Deepak Kurian,prized,0,no,no
+10,Gopika Joseph,prized,0,yes,yes
+11,Deepak Varghese,prized,0,no,yes
+12,Priya Rahman,prized,0,yes,yes
+13,Meera Varghese,prized,0,no,no
+14,Kavya Kurian,non_prized,0,no,yes
+15,Anitha Varghese,prized,0,yes,yes

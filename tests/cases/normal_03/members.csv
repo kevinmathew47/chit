@@ -1,0 +1,10 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Rahul Menon,non_prized,"0",yes,yes
+2,Oommen Menon,prized,"0",no,yes
+3,Rahul Menon,prized,"0",no,yes
+4,Oommen Iyer,prized,"0",yes,no
+5,Yamuna Thomas,non_prized,"0",no,no
+6,Gopika Rahman,prized,"0",yes,yes
+7,Meera Das,non_prized,"0",yes,no
+8,Hari Menon,non_prized,"0",no,yes
+9,Anitha George,non_prized,"0",no,no

@@ -1,0 +1,8 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Yamuna Kurian,prized,0,yes,no
+2,Indu Menon,prized,0,yes,no
+3,Xavier George,non_prized,0,no,no
+4,Faisal Rahman,prized,0,yes,yes
+5,Xavier Das,non_prized,0,yes,no
+6,Oommen Varghese,prized,0,yes,yes
+7,Zacharia Mathew,non_prized,0,no,no

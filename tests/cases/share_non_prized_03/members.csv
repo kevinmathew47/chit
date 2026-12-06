@@ -1,0 +1,23 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Indu Das,non_prized,0,no,no
+2,Deepak Mathew,non_prized,0,yes,yes
+3,Vinod Rahman,prized,0,no,yes
+4,Indu Kurian,prized,0,no,yes
+5,Gopika Mathew,prized,0,yes,no
+6,Yamuna Rahman,non_prized,0,no,no
+7,Biju Rahman,prized,0,yes,yes
+8,Deepak Thomas,prized,0,yes,no
+9,Tomy Joseph,prized,0,no,no
+10,Oommen Joseph,non_prized,0,no,no
+11,Rahul Rahman,non_prized,0,yes,no
+12,Priya Mathew,non_prized,0,yes,no
+13,Jomon Das,non_prized,0,yes,yes
+14,Elsa Varghese,prized,0,no,yes
+15,Kavya Rahman,non_prized,0,yes,yes
+16,Yamuna Pillai,prized,0,yes,yes
+17,Oommen Joseph,non_prized,0,yes,no
+18,Zacharia Das,non_prized,0,no,no
+19,Uma Iyer,prized,0,no,yes
+20,Rahul Mathew,prized,0,no,no
+21,Zacharia Varghese,non_prized,0,yes,yes
+22,Meera Thomas,prized,0,no,no

@@ -1,0 +1,8 @@
+{
+  "note": "stated gross chit amount disagrees with tickets × instalment",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "gross_chit_amount"
+  ]
+}

@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-352-R
+tickets,8
+instalment,"50,000"
+duration_months,8
+auction_month,7
+commission_pct,4
+max_discount_pct,30
+subscribers_present,7
+share_of_discount_to,all
+auction_date,2026-12-05

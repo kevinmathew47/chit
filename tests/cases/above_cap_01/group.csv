@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-327-L
+tickets,8
+instalment,10000
+duration_months,8
+auction_month,6
+commission_pct,5
+max_discount_pct,35
+subscribers_present,4
+share_of_discount_to,all
+auction_date,2026-12-05

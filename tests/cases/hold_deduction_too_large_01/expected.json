@@ -1,0 +1,25 @@
+{
+  "note": "early month: future subscriptions exceed the net chit amount, so hold",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "16",
+  "figures": {
+    "gross_chit_amount": 4000000,
+    "discount": 1600000,
+    "net_chit_amount": 2400000,
+    "commission": 200000,
+    "share_of_discount_per_ticket": 70000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 2600000
+  },
+  "payout": {
+    "status": "HOLD",
+    "amount": 0
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID"
+  },
+  "warning_mentions": []
+}

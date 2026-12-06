@@ -1,0 +1,26 @@
+{
+  "note": "amounts in Indian digit grouping",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "18",
+  "figures": {
+    "gross_chit_amount": 50000000,
+    "discount": 13700000,
+    "net_chit_amount": 36300000,
+    "commission": 2500000,
+    "share_of_discount_per_ticket": 560000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 38800000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 36300000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "VALID"
+  },
+  "warning_mentions": []
+}

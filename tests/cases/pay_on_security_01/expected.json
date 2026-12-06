@@ -1,0 +1,25 @@
+{
+  "note": "winner gave security: full net chit amount payable",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "6",
+  "figures": {
+    "gross_chit_amount": 2000000,
+    "discount": 400000,
+    "net_chit_amount": 1600000,
+    "commission": 100000,
+    "share_of_discount_per_ticket": 30000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 1700000
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 1600000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID"
+  },
+  "warning_mentions": []
+}

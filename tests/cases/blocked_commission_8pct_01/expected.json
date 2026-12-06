@@ -1,0 +1,8 @@
+{
+  "note": "commission above the legal 7%: stop",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "commission_pct"
+  ]
+}

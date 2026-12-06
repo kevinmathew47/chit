@@ -1,0 +1,11 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Deepak Thomas,prized,0,no,no
+2,Elsa Pillai,prized,0,yes,yes
+3,Cicily Rahman,prized,0,yes,no
+4,Tomy Nair,prized,0,no,no
+5,Oommen Iyer,non_prized,0,no,yes
+6,Kavya Joseph,non_prized,0,no,no
+7,Hari Kurian,non_prized,0,yes,no
+8,Sneha Pillai,prized,0,yes,yes
+9,Biju Kurian,non_prized,0,no,no
+10,Xavier Nair,non_prized,0,no,yes

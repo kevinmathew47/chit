@@ -1,0 +1,26 @@
+{
+  "note": "bid from a ticket not in the register",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "19",
+  "figures": {
+    "gross_chit_amount": 44000000,
+    "discount": 5850000,
+    "net_chit_amount": 38150000,
+    "commission": 2200000,
+    "share_of_discount_per_ticket": 165909,
+    "rounding_residue_to_foreman": 2,
+    "total_collections": 40350002
+  },
+  "payout": {
+    "status": "PAYABLE",
+    "amount": 38150000
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "UNKNOWN_TICKET"
+  },
+  "warning_mentions": []
+}

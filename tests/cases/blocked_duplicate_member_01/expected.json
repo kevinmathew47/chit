@@ -1,0 +1,8 @@
+{
+  "note": "the same ticket appears twice in the register: stop",
+  "ok": false,
+  "status": "BLOCKED",
+  "blocking_mentions": [
+    "appears twice"
+  ]
+}

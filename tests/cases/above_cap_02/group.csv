@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-997-M
+tickets,25
+instalment,50000
+duration_months,25
+auction_month,17
+commission_pct,5
+max_discount_pct,35
+subscribers_present,8
+share_of_discount_to,all
+auction_date,2026-12-05

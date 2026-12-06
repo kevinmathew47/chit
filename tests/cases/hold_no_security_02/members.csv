@@ -1,0 +1,17 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Oommen Iyer,prized,"0",no,no
+2,Gopika Pillai,prized,"0",yes,yes
+3,Indu Pillai,non_prized,"0",yes,no
+4,Meera Joseph,prized,"0",no,no
+5,Biju Kurian,prized,"0",yes,yes
+6,Deepak Pillai,prized,"0",no,no
+7,Oommen Pillai,prized,"0",yes,no
+8,Meera Kurian,prized,"0",no,yes
+9,Indu Joseph,non_prized,"0",yes,yes
+10,Jomon George,non_prized,"0",no,no
+11,Anitha Nair,prized,"0",yes,no
+12,Gopika Iyer,prized,"0",no,no
+13,Nithin Joseph,prized,"0",no,no
+14,Zacharia Varghese,non_prized,"0",no,yes
+15,Cicily Pillai,prized,"0",yes,no
+16,Nithin Iyer,prized,"0",no,yes

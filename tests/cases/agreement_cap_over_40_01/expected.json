@@ -1,0 +1,28 @@
+{
+  "note": "agreement says 45%, the legal 40% cap applies",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "9",
+  "figures": {
+    "gross_chit_amount": 2000000,
+    "discount": 550000,
+    "net_chit_amount": 1450000,
+    "commission": 100000,
+    "share_of_discount_per_ticket": 45000,
+    "rounding_residue_to_foreman": 0,
+    "total_collections": 1550000
+  },
+  "payout": {
+    "status": "HOLD",
+    "amount": 0
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID",
+    "4": "ABOVE_CAP"
+  },
+  "warning_mentions": [
+    "40%"
+  ]
+}

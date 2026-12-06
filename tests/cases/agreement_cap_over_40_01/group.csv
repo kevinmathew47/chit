@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-578-Q
+tickets,10
+instalment,2000
+duration_months,10
+auction_month,6
+commission_pct,5
+max_discount_pct,45
+subscribers_present,8
+share_of_discount_to,all
+auction_date,2026-12-05

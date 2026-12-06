@@ -1,0 +1,11 @@
+key,value
+group_id,GRP-188-J
+tickets,15
+instalment,2000
+duration_months,15
+auction_month,6
+commission_pct,5
+max_discount_pct,40
+subscribers_present,2
+share_of_discount_to,all
+auction_date,2026-12-05

@@ -1,0 +1,25 @@
+{
+  "note": "share of discount only to non-prized tickets",
+  "ok": true,
+  "status": "SETTLED",
+  "winner_ticket": "6",
+  "figures": {
+    "gross_chit_amount": 55000000,
+    "discount": 14500000,
+    "net_chit_amount": 40500000,
+    "commission": 2200000,
+    "share_of_discount_per_ticket": 1118181,
+    "rounding_residue_to_foreman": 9,
+    "total_collections": 42700009
+  },
+  "payout": {
+    "status": "HOLD",
+    "amount": 0
+  },
+  "bid_verdicts": {
+    "1": "VALID",
+    "2": "VALID",
+    "3": "VALID"
+  },
+  "warning_mentions": []
+}

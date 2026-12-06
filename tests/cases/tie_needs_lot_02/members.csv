@@ -1,0 +1,12 @@
+ticket_no,member_name,status,arrears,security_furnished,deduct_future
+1,Hari Nair,non_prized,0,yes,no
+2,Hari Nair,non_prized,0,no,no
+3,Uma Pillai,prized,0,yes,yes
+4,Yamuna Mathew,non_prized,0,yes,yes
+5,Kavya Menon,prized,0,no,no
+6,Cicily Rahman,non_prized,0,yes,yes
+7,Anitha Nair,prized,0,no,yes
+8,Xavier Pillai,non_prized,0,yes,no
+9,Meera Joseph,non_prized,0,yes,yes
+10,Xavier Nair,non_prized,0,yes,yes
+11,Priya Menon,prized,0,yes,yes
