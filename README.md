@@ -26,9 +26,9 @@ npm start                   # starts TrueForge and the tool server, registers th
 
 Then open the **Settlement Desk** at http://127.0.0.1:8793:
 
-1. **Attach** the three CSV files (drag them onto the chat or press Attach; any file names work, the desk recognises each file by its columns), or pick a sample.
+1. **Attach** the three CSV files (drag them onto the chat or press Attach; any file names work, the desk recognises each file by its columns), or pick any input from the **Inputs to try** panel on the left: the three samples plus one case of each of the 27 test types, grouped by outcome.
 2. **Type** `Settle this auction` and press Send.
-3. **Approve or deny** the payout and the dues notices on the cards in the chat.
+3. **Approve or deny** the payout and the dues notices on the approval bar pinned above the message box (the same card also stays in the chat history). Approve is never pre-selected, so a stray key press cannot pay anyone.
 4. **Ask follow-ups** in the same conversation, such as "Why was bid 3 rejected?".
 
 The results panel shows every figure; click any amount, bid or warning to open the source file at that row. Every rupee amount in the agent's reply is checked against the tool results: matches are underlined in green, and anything the tools did not produce is highlighted in red. Choose the model in the header; the other configured models stay as automatic fallbacks. **TrueForge session** opens the same conversation, with its turns, tool calls and the checker subagent, in the TrueForge dashboard.

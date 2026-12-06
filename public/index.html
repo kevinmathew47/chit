@@ -26,7 +26,14 @@
 </header>
 
 <main class="layout">
+  <aside class="library" aria-label="Sample and test inputs">
+    <div class="libhead"><h2>Inputs to try</h2><p class="meta">Click one, then press Send. Each is a real input folder the agent has never been tuned on.</p></div>
+    <input type="search" id="libFilter" placeholder="Filter, for example tie or hold" aria-label="Filter inputs">
+    <div class="libbody" id="library"><p class="meta">Loading…</p></div>
+  </aside>
+
   <section class="chatcol" aria-label="Conversation with the agent">
+    <div class="msgwrap">
     <div class="messages" id="messages" aria-live="polite">
       <div class="welcome" id="welcome">
         <h2>Settle this month's auction</h2>
@@ -39,8 +46,11 @@
         <div class="samples" id="samples"></div>
       </div>
     </div>
+    <button class="jump" id="jumpBtn" type="button" hidden>New activity below ↓</button>
+    </div>
 
     <div class="composer" id="composer">
+      <div class="dock" id="approvalDock" hidden aria-live="assertive"></div>
       <div class="chips" id="chips">
         <button type="button" data-say="Settle this auction">Settle this auction</button>
         <button type="button" data-say="Why was each rejected bid rejected?">Why were bids rejected?</button>

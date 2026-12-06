@@ -197,10 +197,18 @@
     }
     const meta = el.querySelector(".metaline");
     meta?.querySelector(".amtcheck")?.remove();
-    if (spans.length && meta) meta.insertAdjacentHTML("afterbegin", bad ? `<span class="amtcheck bad">${bad} of ${spans.length} amounts not from the tools</span>` : `<span class="amtcheck ok">All ${spans.length} amounts match the tools</span>`);
+    if (spans.length && meta) meta.insertAdjacentHTML("afterbegin", bad ? `<span class="amtcheck bad">${bad} of ${spans.length} amounts not from the tools</span>` : (spans.length === 1 ? `<span class="amtcheck ok">The amount matches the tools</span>` : `<span class="amtcheck ok">All ${spans.length} amounts match the tools</span>`));
   }
 
-  const scrollChat = () => { const m = $("messages"); m.scrollTop = m.scrollHeight; };
+  const nearBottom = () => { const m = $("messages"); return m.scrollHeight - m.scrollTop - m.clientHeight < 140; };
+  let stick = true;
+  $("messages").addEventListener("scroll", () => { stick = nearBottom(); if (stick) $("jumpBtn").hidden = true; }, { passive: true });
+  const scrollChat = (force = false) => {
+    const m = $("messages");
+    if (force || stick) { m.scrollTop = m.scrollHeight; stick = true; $("jumpBtn").hidden = true; }
+    else $("jumpBtn").hidden = false;
+  };
+  $("jumpBtn").addEventListener("click", () => scrollChat(true));
   const addNode = (html, cls) => {
     $("welcome")?.remove();
     const div = document.createElement("div");
@@ -228,20 +236,38 @@
   function approvalCard(ev) {
     if (!agentEl) newAgentBubble();
     const li = document.createElement("li");
+    const what = ev.name === "release_payout" ? "payout to the winner" : ev.name === "send_dues_notices" ? "dues notices to members" : esc(ev.name);
+    pending.set(ev.callId, { what, summary: ev.summary });
+    renderDock();
     li.innerHTML = `<span class="dot ask" aria-hidden="true">?</span><div class="approval" id="ap-${esc(ev.callId)}"><div class="q">Approval needed: ${ev.name === "release_payout" ? "payout to the winner" : ev.name === "send_dues_notices" ? "dues notices to members" : esc(ev.name)}</div><div>${esc(ev.summary)}</div><div class="tl-sub">TrueForge tool approval. Nothing happens until you decide.</div><div class="row"><button class="btn approve" type="button" data-call="${esc(ev.callId)}" data-allow="1">Approve</button><button class="btn deny" type="button" data-call="${esc(ev.callId)}" data-allow="0">Deny</button></div></div>`;
     steps().append(li);
     scrollChat();
-    li.querySelector(".approve").focus();
   }
-  $("messages").addEventListener("click", async (e) => {
-    const s = e.target.closest(".samples button[data-folder]");
-    if (s) { pendingSample = { folder: s.dataset.folder, label: s.textContent }; pendingFiles = []; renderAttached(); $("text").value ||= "Settle this auction"; $("text").focus(); return; }
+  const pending = new Map();
+  function renderDock() {
+    const d = $("approvalDock");
+    if (!pending.size) { d.hidden = true; d.innerHTML = ""; return; }
+    d.innerHTML = [...pending].map(([id, p]) => `<div class="dq"><span class="dot ask" aria-hidden="true">?</span>Approval needed: ${p.what}</div><div class="ds">${esc(p.summary)}</div><div class="row"><button class="btn approve" type="button" data-call="${esc(id)}" data-allow="1">Approve</button><button class="btn deny" type="button" data-call="${esc(id)}" data-allow="0">Deny</button></div>`).join('<hr>');
+    d.hidden = false;
+  }
+  const pickSample = (folderName, label) => {
+    pendingSample = { folder: folderName, label };
+    pendingFiles = [];
+    renderAttached();
+    document.querySelectorAll(".libitem").forEach((x) => x.classList.toggle("on", x.dataset.folder === folderName));
+    if (!$("text").value.trim()) $("text").value = "Settle this auction";
+    $("text").focus({ preventScroll: true });
+  };
+  document.addEventListener("click", async (e) => {
+    const s = e.target.closest(".samples button[data-folder], .libitem[data-folder]");
+    if (s) { if (!busy) pickSample(s.dataset.folder, s.dataset.label || s.textContent.trim()); else showError("Wait for the agent to finish, or press Stop."); return; }
     const b = e.target.closest("button[data-call]");
     if (!b) return;
-    const card = b.closest(".approval");
-    card.querySelectorAll("button").forEach((x) => (x.disabled = true));
-    try { await api("/api/chat/decide", { method: "POST", body: JSON.stringify({ callId: b.dataset.call, allow: b.dataset.allow === "1" }) }); }
-    catch (err) { card.querySelectorAll("button").forEach((x) => (x.disabled = false)); showError(err.message); }
+    const id = b.dataset.call;
+    const btns = document.querySelectorAll(`button[data-call="${CSS.escape(id)}"]`);
+    btns.forEach((x) => (x.disabled = true));
+    try { await api("/api/chat/decide", { method: "POST", body: JSON.stringify({ callId: id, allow: b.dataset.allow === "1" }) }); }
+    catch (err) { btns.forEach((x) => (x.disabled = false)); showError(err.message); }
   });
 
   function setBusy(on) {
@@ -254,9 +280,10 @@
 
   function handle(ev) {
     if (ev.kind === "hello") { if (ev.folder) { folder = ev.folder; refreshReport(); } setBusy(!!ev.busy); return; }
-    if (ev.kind === "reset") { $("messages").innerHTML = WELCOME; loadSamples(); folder = null; clearResults(); agentEl = null; setBusy(false); return; }
+    if (ev.kind === "reset") { $("messages").innerHTML = WELCOME; loadSamples(); folder = null; clearResults(); agentEl = null; pending.clear(); renderDock(); stick = true; setBusy(false); return; }
     if (ev.kind === "user") {
       const files = ev.mapping ? Object.entries(ev.mapping).map(([n, r]) => `<span class="file">${esc(n)} → ${esc(r)}</span>`).join("") : ev.folder ? `<span class="file">${esc(ev.folder.replace(/^cases\//, ""))}</span>` : "";
+      stick = true;
       addNode(`<div class="bubble">${esc(ev.text)}</div>${files ? `<div class="files">${files}</div>` : ""}`, "msg user");
       if (ev.folder) { folder = ev.folder; clearResults("The agent is reading the files…"); showFiles(); }
       newAgentBubble();
@@ -270,6 +297,8 @@
     if (ev.kind === "report") { refreshReport(); return; }
     if (ev.kind === "approval") { approvalCard(ev); return; }
     if (ev.kind === "decided") {
+      pending.delete(ev.callId);
+      renderDock();
       const card = document.getElementById(`ap-${ev.callId}`);
       if (card) {
         card.classList.add("done");
@@ -294,6 +323,7 @@
       agentEl.classList.add("final");
       checkAmounts(agentEl);
       agentEl = null;
+      if (pending.size) { pending.clear(); renderDock(); }
       setBusy(false);
       refreshReport();
       scrollChat();
@@ -315,6 +345,7 @@
     if (!b) return;
     if (b.dataset.clear) pendingSample = null; else pendingFiles.splice(Number(b.dataset.remove), 1);
     renderAttached();
+    renderLibrary();
   });
 
   async function addFiles(list) {
@@ -327,6 +358,7 @@
     }
     pendingSample = null;
     renderAttached();
+    renderLibrary();
   }
   $("fileInput").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
   const col = document.querySelector(".chatcol");
@@ -354,7 +386,7 @@
     setBusy(true);
     try {
       await api("/api/chat/send", { method: "POST", body: JSON.stringify(body) });
-      pendingFiles = []; pendingSample = null; renderAttached();
+      pendingFiles = []; pendingSample = null; renderAttached(); renderLibrary();
       $("text").value = ""; grow();
     } catch (err) { setBusy(false); showError(err.message); }
   });
@@ -371,12 +403,23 @@
       $("model").innerHTML = available.length ? available.map((m) => `<option value="${esc(m)}" ${m === selected ? "selected" : ""}>${esc(m)}</option>`).join("") : `<option value="">No model configured</option>`;
     } catch { $("model").innerHTML = `<option value="">TrueForge offline</option>`; }
   }
+  let library = [];
+  const XP = { SETTLED: "settles", BLOCKED: "stops", NEEDS_DECISION: "asks foreman" };
+  function renderLibrary() {
+    const q = $("libFilter").value.trim().toLowerCase();
+    const list = library.filter((s) => !q || `${s.label} ${s.note} ${s.category}`.toLowerCase().includes(q));
+    const ORDER = ["Samples", "Settles normally", "Rejected bids and warnings", "Payout held", "Needs the foreman", "Stops safely"];
+    const groups = [...new Set(list.map((s) => s.category))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+    $("library").innerHTML = list.length ? groups.map((g) => `<div class="libgroup">${esc(g)}</div>` + list.filter((s) => s.category === g).map((s) => `<button type="button" class="libitem ${pendingSample?.folder === s.folder ? "on" : ""}" data-folder="${esc(s.folder)}" data-label="${esc(s.label)}" title="${esc(s.folder)}"><span class="lt"><span>${esc(s.label)}</span>${s.expect ? `<span class="xp ${esc(s.expect)}">${esc(XP[s.expect] ?? s.expect)}</span>` : ""}</span>${s.note ? `<span class="ln">${esc(s.note)}</span>` : ""}</button>`).join("")).join("") : '<p class="meta">No input matches.</p>';
+  }
+  $("libFilter").addEventListener("input", renderLibrary);
   async function loadSamples() {
     try {
-      const list = await api("/api/samples");
+      library = await api("/api/samples");
       const box = $("samples");
-      if (box) box.innerHTML = list.map((s) => `<button type="button" data-folder="${esc(s.folder)}">${esc(s.label)}</button>`).join("");
-    } catch {}
+      if (box) box.innerHTML = library.filter((s) => s.category === "Samples").map((s) => `<button type="button" data-folder="${esc(s.folder)}" data-label="${esc(s.label)}">${esc(s.label)}</button>`).join("");
+      renderLibrary();
+    } catch { $("library").innerHTML = '<p class="meta">Could not load inputs.</p>'; }
   }
   async function health() {
     try {

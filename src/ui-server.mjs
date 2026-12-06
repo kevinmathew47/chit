@@ -46,6 +46,30 @@ function inputFolders() {
   return found;
 }
 
+const SAMPLE_NOTES = { sample_1_normal: "A plain month: highest valid discount wins, payout on security", sample_2_hard: "Rejected bids, a defaulter, a suspicious remark and a held payout", sample_3_bad_input: "Broken input: the agent must stop and pay nothing" };
+function categoryOf(type, status) {
+  if (status === "BLOCKED") return "Stops safely";
+  if (status === "NEEDS_DECISION") return "Needs the foreman";
+  if (/^hold_/.test(type)) return "Payout held";
+  if (/cap|commission|bidder|unknown_ticket|duplicate_bids|poisoned/.test(type)) return "Rejected bids and warnings";
+  return "Settles normally";
+}
+function sampleLibrary() {
+  const all = inputFolders();
+  const out = all.filter((x) => x.group === "Samples").map((x) => ({ folder: x.folder, label: SAMPLE_LABELS[basename(x.folder)] ?? basename(x.folder), category: "Samples", note: SAMPLE_NOTES[basename(x.folder)] ?? "", expect: "" }));
+  const seen = new Set();
+  for (const x of all.filter((y) => y.group === "Test cases").sort((a, b) => a.folder.localeCompare(b.folder))) {
+    const type = basename(x.folder).replace(/_\d+$/, "");
+    if (seen.has(type)) continue;
+    seen.add(type);
+    let exp = {};
+    try { exp = JSON.parse(readFileSync(join(ROOT, x.folder, "expected.json"), "utf8")); } catch {}
+    const label = type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+    out.push({ folder: x.folder, label, category: categoryOf(type, exp.status), note: String(exp.note ?? ""), expect: String(exp.status ?? "") });
+  }
+  return out;
+}
+
 function knownFolder(folder) {
   const hit = inputFolders().find((x) => x.folder === String(folder ?? ""));
   if (!hit) throw fail(400, "Unknown input folder.");
@@ -239,7 +263,7 @@ export async function startUiServer(port) {
       }
 
       if (req.method === "GET" && url.pathname === "/api/samples") {
-        return send(res, 200, inputFolders().filter((x) => x.group === "Samples").map((x) => ({ folder: x.folder, label: SAMPLE_LABELS[basename(x.folder)] ?? basename(x.folder) })));
+        return send(res, 200, sampleLibrary());
       }
 
       if (req.method === "GET" && url.pathname === "/api/source") {
