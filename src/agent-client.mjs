@@ -1,9 +1,7 @@
-// Runs one agent turn in a TrueForge session and handles pauses
-// (tool approvals and ask-user questions) through a callback.
 import { TrueForge, isEventDelta, mergeEventDelta } from "@truefoundry/trueforge-sdk";
 import { TRUEFORGE_URL, MCP_NAME, AGENT_NAME, modelConfig, agentManifest } from "./env.mjs";
 
-export const instructionFor = (folder) => `Reconcile the input in ${folder}`;
+export const instructionFor = (folder) => `Settle the auction in ${folder}`;
 
 export async function pickModel(tf) {
   const available = (await tf.models.list()).data.map((m) => m.name);
@@ -28,7 +26,6 @@ function resolveCalls(event, events) {
   });
 }
 
-// decide(call) -> { allow: boolean, reason?: string } for approvals, or { content: string } for questions.
 export async function runAgent({ instruction, decide, onEvent }) {
   const tf = new TrueForge({ baseUrl: TRUEFORGE_URL, timeoutInSeconds: 900, maxRetries: 0 });
   const model = await pickModel(tf);
@@ -81,9 +78,6 @@ export async function runAgent({ instruction, decide, onEvent }) {
     }
     return result;
   };
-
-  // A provider outage or rate limit ends the turn with an error. Continue the same session:
-  // its history and tool results are kept, and the tools refuse to send or post twice.
   const TRANSIENT = /high demand|overloaded|unavailable|rate.?limit|\b429\b|\b5\d\d\b|timed? ?out|try again/i;
   let result = await runTurn(instruction);
   for (let attempt = 1; attempt <= 4 && result.status === "error" && TRANSIENT.test(result.message ?? ""); attempt++) {

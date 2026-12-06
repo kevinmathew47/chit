@@ -1,5 +1,3 @@
-// One command: start the MCP tool server, start TrueForge if it is not running,
-// register models, the MCP server and the agent in TrueForge, then stay up.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -77,7 +75,7 @@ for (const raw of cfg.providers) {
     continue;
   }
   manifest.auth = { api_key: key || "not-needed" };
-  await removeSavedAgent(); // TrueForge refuses to change a provider whose models a saved agent uses; it is saved again below.
+  await removeSavedAgent();
   const res = await fetch(`${TRUEFORGE_URL}/api/v1/settings/model-providers`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
@@ -92,7 +90,7 @@ await tf.settings.mcpServers.createOrUpdate({
     name: MCP_NAME,
     url: `http://127.0.0.1:${MCP_PORT}/mcp`,
     auth: { type: "header", headers: { Authorization: `Bearer ${token}` } },
-    description: "GST ITC reconciliation tools: read inputs, reconcile purchase register vs GSTR-2B, draft and send supplier notices, post the ITC claim to a mock ledger.",
+    description: "Chit fund auction settlement tools: read the group, members and bids, settle the auction under the Chit Funds Act 1982, verify independently, pay out through a mock bank and send dues notices to a mock outbox.",
   },
 });
 log(`MCP server "${MCP_NAME}" registered`);
@@ -111,7 +109,7 @@ if (!model) {
 
 log("");
 log(`Ready. Open ${TRUEFORGE_URL}, start a session with the "${AGENT_NAME}" agent and type, for example:`);
-log('   Reconcile the input in cases/sample_1_normal');
+log('   Settle the auction in cases/sample_1_normal');
 log("Or run it from a terminal: npm run agent -- cases/sample_1_normal");
 log("Keep this window open. Press Ctrl+C to stop.");
 

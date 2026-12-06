@@ -1,5 +1,3 @@
-// Terminal client: run the agent on one input folder, approve or deny in the terminal.
-// The same session is visible live in the TrueForge dashboard.
 import { createInterface } from "node:readline/promises";
 import { runAgent, instructionFor } from "./agent-client.mjs";
 

@@ -10,7 +10,9 @@
     "agent": "node src/run.mjs",
     "test": "node src/eval.mjs",
     "mutation": "node scripts/mutation-check.mjs",
-    "make-cases": "node scripts/make-cases.mjs"
+    "make-cases": "node scripts/make-cases.mjs",
+    "eval": "node src/eval.mjs --agent",
+    "eval:quick": "node src/eval.mjs --agent --one-per-type"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

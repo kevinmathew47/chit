@@ -17,6 +17,22 @@
       ]
     },
     {
+      "type": "custom",
+      "name": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "models": [
+        {
+          "model_id": "qwen/qwen3.8-flash",
+          "name": "qwen3-8-flash",
+          "properties": {
+            "context_length": 131072,
+            "max_output_tokens": 8192
+          }
+        }
+      ]
+    },
+    {
       "type": "google-gemini",
       "apiKeyEnv": "GEMINI_API_KEY",
       "models": [
@@ -41,6 +57,7 @@
   ],
   "order": [
     "truefoundry/main",
+    "openrouter/qwen3-8-flash",
     "google-gemini/gemini-3-5-flash-lite",
     "google-gemini/gemini-3-5-flash"
   ]

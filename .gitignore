@@ -3,3 +3,5 @@ node_modules/
 config/models.json
 .trueforge/
 out/
+out-start.log
+eval-agent.log
