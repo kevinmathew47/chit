@@ -24,13 +24,9 @@ cp .env.example .env        # Windows: copy .env.example .env, then add a model 
 npm start                   # starts TrueForge and the tool server, registers the agent. Keep it open.
 ```
 
-Then in the TrueForge dashboard at http://localhost:8790, open **Agents → chit-settlement-agent → Chat** and type:
+Then open the **Settlement Desk** at http://127.0.0.1:8793. Choose an input folder (or upload three CSV files), press **Run settlement**, and approve or deny the payout and the dues notices on the approval cards. Click any amount, bid or warning to open the source file at that row. **Open TrueForge session** shows the same run, with its turns, tool calls and the checker subagent, in the TrueForge dashboard.
 
-```
-Settle the auction in cases/sample_1_normal
-```
-
-Approve or deny each step on the approval card. Or, from a second terminal:
+You can also use the TrueForge dashboard directly at http://localhost:8790 (**Agents → chit-settlement-agent → Chat**) and type `Settle the auction in cases/sample_1_normal`, or a second terminal:
 
 ```bash
 npm run agent -- cases/sample_1_normal
@@ -68,14 +64,37 @@ flowchart LR
 - **The model plans and explains; code computes.** `settle_auction` returns every figure already formatted, with its file and row. The model only reports them.
 - **Maker and checker.** A checker subagent calls `verify_settlement`, which recomputes from the raw CSVs with a separate implementation. The payout tool refuses to run until that check agrees.
 - **Approvals.** `release_payout` and `send_dues_notices` are in TrueForge's `require_approval_for_tools`. The payout tool also refuses any amount or ticket that differs from the settlement, and refuses to pay twice.
-- **Security.** The MCP server listens on 127.0.0.1 only, needs a fresh bearer token every start, checks the Host header, limits request size and keeps every path inside the project. Keys stay in `.env`, which git ignores.
+- **Security.** See the next section.
 - **Safe stops.** BLOCKED (broken input, no quorum, illegal commission, month 1) and NEEDS_DECISION (tie needing a lot, no valid bid) runs end with an explanation and no action.
+
+## Security
+
+The agent can read anything it is given but can change nothing without a person, and even then only the exact payout the rules computed.
+
+| Threat | Protection |
+|---|---|
+| Someone on the same Wi-Fi reaching the system | TrueForge, the tool server and the Settlement Desk all listen on 127.0.0.1 only |
+| Another program calling the tools | Tool server needs a bearer token created fresh at every start; TrueForge sends it as header auth |
+| A web page attacking the local servers (CSRF, DNS rebinding) | Host and Origin checks, a per-start UI token in a custom header, JSON-only POSTs |
+| Hostile text in a file (prompt injection) | File text is data; instruction-like remarks are flagged and never followed |
+| A confused or tricked model paying the wrong amount | `release_payout` refuses unless verified, payable, the exact computed amount and ticket, and not already paid; a person must also approve |
+| Hostile names in a file (XSS) | Every value is escaped; strict Content-Security-Policy with no inline scripts; framing blocked |
+| Reading secrets or code through the tools | File tools only read CSV files inside the input folders; `.env` is never readable |
+| Oversized or malformed uploads | 512 KB per file, 1 MB per tool request, three named files only, row limits |
+| Leaked keys | Keys only in `.env` (git-ignored); `.env.example` has none; TrueForge stores them redacted |
+| Vulnerable dependencies | `npm audit` reports 0 vulnerabilities |
+
+`npm run security` runs 34 attack checks against both servers and the money tools.
 
 ## Tests
 
 ```bash
 npm test             # 62 cases, engine only: offline, free, under a second
+npm run robustness   # 19 messy file formats must give the same answer
+npm run edge         # 18 logic edge cases (last month, exact cap, empty bids, 500 tickets...)
 npm run mutation     # plants 7 bugs in a copy of the engine and checks the tests catch them
+npm run security     # 34 attack checks on the servers and the money tools
+npm run test:all     # all of the above
 npm run eval:quick   # one case per type (27) through the full agent in TrueForge
 npm run eval         # all 62 cases through the full agent
 ```
@@ -85,7 +104,10 @@ The expected answers are produced by `scripts/make-cases.mjs` from how each case
 | Measure | Result |
 |---|---|
 | Engine, 62 cases across 27 case types | 62/62 |
+| Messy formats (semicolons, odd headers, P/NP, "nil", Rs., 09 vs 9, wide group file) | 19/19 |
+| Logic edge cases | 18/18 |
 | Planted bugs caught by the tests | 7/7 |
+| Security attack checks | 34/34 |
 | Full agent, one case per type (27), Qwen 3.8 Flash via OpenRouter | 27/27, about 20 s and 15k tokens per case |
 | Model cost for those 27 agent runs | USD 0.035 in total |
 

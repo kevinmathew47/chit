@@ -5,3 +5,5 @@ config/models.json
 out/
 out-start.log
 eval-agent.log
+cases/uploads/
+try.log

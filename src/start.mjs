@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 import { TrueForge } from "@truefoundry/trueforge-sdk";
 import { ROOT, TRUEFORGE_URL, MCP_PORT, MCP_NAME, AGENT_NAME, modelConfig, agentManifest } from "./env.mjs";
 import { startMcpServer } from "./mcp-server.mjs";
+import { startUiServer } from "./ui-server.mjs";
+import { runAgent, instructionFor } from "./agent-client.mjs";
 
 const log = (...a) => console.log("[start]", ...a);
 const up = async () => {
@@ -31,6 +33,7 @@ if (!(await up())) {
     env: {
       ...process.env,
       PORT: port,
+      HOST: "127.0.0.1",
       SQLITE_PATH: resolve(dataDir, "trueforge.sqlite"),
       OUTBOUND_URL_ALLOWED_HOSTS: '["127.0.0.1","localhost"]',
       MODEL_HTTP_HEADERS_TIMEOUT_MS: "180000",
@@ -107,6 +110,8 @@ if (!model) {
   log(`agent "${AGENT_NAME}" saved with model ${model}`);
 }
 
+const ui = await startUiServer(Number(process.env.UI_PORT || 8793), { runAgent, instructionFor });
+log(`Settlement desk (web interface): ${ui.url}`);
 log("");
 log(`Ready. Open ${TRUEFORGE_URL}, start a session with the "${AGENT_NAME}" agent and type, for example:`);
 log('   Settle the auction in cases/sample_1_normal');
