@@ -45,6 +45,7 @@ All data is synthetic, and the bank and outbox are mock files. No real money mov
 ### Where the pot goes (sample 1)
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"pie1": "#2e9a72", "pie2": "#e9c46a", "pie3": "#7fa7c4", "pieStrokeColor": "#ffffff", "pieOuterStrokeColor": "#8a8a8a", "pieSectionTextColor": "#12352d", "pieTitleTextColor": "#8a8a8a", "pieLegendTextColor": "#8a8a8a", "pieTitleTextSize": "18px", "pieSectionTextSize": "15px"}}}%%
 pie showData
   title ₹1,00,000 pot, winning discount ₹21,000
   "Paid to the winner" : 79000
