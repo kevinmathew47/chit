@@ -8,6 +8,7 @@ const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
 
 const PATTERNS = [
   ["OpenRouter or OpenAI-style key", /\bsk-(or-v1-)?[A-Za-z0-9_-]{24,}/],
+  ["TrueFoundry key", /\btfy_(pat|sk)_[A-Za-z0-9_-]{20,}/],
   ["Google API key", /\bAIza[0-9A-Za-z_-]{30,}/],
   ["GitHub token", /\bgh[pousr]_[A-Za-z0-9]{30,}/],
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],

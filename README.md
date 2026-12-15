@@ -144,8 +144,9 @@ The expected answers are produced by `scripts/make-cases.mjs` from how each case
 | Random groups (fuzz), engine vs independent check | 500/500 (also 2,000/2,000 with another seed) |
 | Security attack checks | 50/50 |
 | Secrets scan | clean |
-| Full agent, one case per type (27), Qwen 3.8 Flash via OpenRouter | 27/27, about 20 s and 15k tokens per case |
-| Model cost for those 27 agent runs | USD 0.035 in total |
+| Full agent, one case per type (27), Claude Haiku 5.5 via the TrueFoundry gateway | 27/27, about 10 s and 27k tokens per case, no fallback needed |
+| Model cost for those 27 agent runs (from the listed price) | about USD 0.10 in total, under half a cent per case |
+| Full agent, one case per type (27), Qwen 3.8 Flash via OpenRouter (earlier run) | 27/27, about 20 s and 15k tokens per case, USD 0.035 |
 
 ## Rules applied
 

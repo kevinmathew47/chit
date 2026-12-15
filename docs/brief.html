@@ -73,9 +73,9 @@ td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-num
 <tr><td>Planted bugs caught by the tests (<code>npm run mutation</code>)</td><td class="n">7/7</td></tr>
 <tr><td>500 random groups, engine vs independent check (<code>npm run fuzz</code>)</td><td class="n">500/500</td></tr>
 <tr><td>Security attack checks (<code>npm run security</code>) · secrets scan</td><td class="n">50/50 · clean</td></tr>
-<tr><td>Full agent in TrueForge, one case per type (<code>npm run eval:quick</code>)</td><td class="n">27/27</td></tr>
-<tr><td>Full settlement: time · tokens · model cost (Qwen 3.8 Flash)</td><td class="n">≈20–50 s · 15–25k · ≈$0.002</td></tr>
-<tr><td>Blocked or tie case (stops after one tool)</td><td class="n">≈2 s · ≈4k tokens</td></tr>
+<tr><td>Full agent in TrueForge, one case per type, Claude Haiku 5.5 via TrueFoundry (<code>npm run eval:quick</code>)</td><td class="n">27/27</td></tr>
+<tr><td>Full settlement with both approvals: time · tokens · cost (Haiku 5.5)</td><td class="n">≈15–19 s · 30–38k · ≈$0.004</td></tr>
+<tr><td>Blocked or tie case (stops after one tool)</td><td class="n">≈4 s · ≈8k tokens</td></tr>
 </table>
 <p>Expected answers come from a separate reference calculation in <code>scripts/make-cases.mjs</code>, never from the engine. <code>RUBRIC.md</code> tells judges how to build and hand-check new cases, with hard cases.</p>
 

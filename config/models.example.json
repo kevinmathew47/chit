@@ -2,7 +2,6 @@
   "providers": [
     {
       "type": "truefoundry",
-      "name": "truefoundry",
       "base_url": "${TRUEFOUNDRY_BASE_URL}",
       "apiKeyEnv": "TRUEFOUNDRY_API_KEY",
       "models": [
