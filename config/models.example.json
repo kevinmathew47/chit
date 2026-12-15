@@ -10,6 +10,22 @@
           "model_id": "${TRUEFOUNDRY_MODEL_ID}",
           "name": "main",
           "properties": {
+            "context_length": 200000,
+            "max_output_tokens": 8192
+          }
+        },
+        {
+          "model_id": "tfy-managed/claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5",
+          "properties": {
+            "context_length": 200000,
+            "max_output_tokens": 8192
+          }
+        },
+        {
+          "model_id": "tfy-managed/deepseek-v4.1-flash",
+          "name": "deepseek-v4-1-flash",
+          "properties": {
             "context_length": 128000,
             "max_output_tokens": 8192
           }
@@ -57,8 +73,10 @@
   ],
   "order": [
     "truefoundry/main",
-    "openrouter/qwen3-8-flash",
+    "truefoundry/claude-sonnet-5-5",
+    "truefoundry/deepseek-v4-1-flash",
     "google-gemini/gemini-3-5-flash-lite",
-    "google-gemini/gemini-3-5-flash"
+    "google-gemini/gemini-3-5-flash",
+    "openrouter/qwen3-8-flash"
   ]
 }

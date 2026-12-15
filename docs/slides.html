@@ -152,16 +152,17 @@ li { margin-bottom: 4px; }
   <div class="grid2">
     <table>
       <tr><th>TrueForge model</th><th>Role</th></tr>
-      <tr><td><code>truefoundry/main</code></td><td>first choice (TrueFoundry credits)</td></tr>
-      <tr><td><code>openrouter/qwen3-8-flash</code></td><td>evaluation model, fallback</td></tr>
-      <tr><td><code>google-gemini/gemini-3-5-flash-lite</code></td><td>fallback, live-tested</td></tr>
-      <tr><td><code>google-gemini/gemini-3-5-flash</code></td><td>last fallback</td></tr>
+      <tr><td><code>truefoundry/main</code> · Claude Haiku 5.5</td><td>1st · $0.10 / $0.50</td></tr>
+      <tr><td><code>truefoundry/claude-sonnet-5-5</code></td><td>2nd · stronger</td></tr>
+      <tr><td><code>truefoundry/deepseek-v4-1-flash</code></td><td>3rd · other vendor</td></tr>
+      <tr><td>Gemini 3.5 Flash-Lite, Flash</td><td>4th, 5th · live-tested</td></tr>
+      <tr><td><code>openrouter/qwen3-8-flash</code></td><td>6th · 27/27 eval</td></tr>
     </table>
     <div>
       <ul>
         <li><b>Cheap by design:</b> the model never does arithmetic, so a small fast model is enough.</li>
         <li><b>Stops early:</b> a broken file or a tie ends after one tool call.</li>
-        <li><b>Resilient:</b> a model running out of credit mid-run switches to the next, and the pay-once ledger stops a double payout.</li>
+        <li><b>Resilient:</b> a model that is down or out of credit hands over to the next, on any turn, and the pay-once ledger stops a double payout.</li>
       </ul>
     </div>
   </div>

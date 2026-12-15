@@ -5,6 +5,7 @@ export const instructionFor = (folder) => `Settle the auction in ${folder}`;
 export const messageWithInput = (text, folder) => `${(text || "Settle this auction").trim()}\n\nInput folder: ${folder}`;
 
 const TRANSIENT = /high demand|overloaded|unavailable|rate.?limit|\b429\b|\b50[0-9]\b|timed? ?out|try again|ECONNRESET|socket hang up/i;
+const RETRIES = Number(process.env.MODEL_RETRIES ?? 2);
 const SWITCH_MODEL = /\b40[1-4]\b|credit|quota|insufficient|billing|api.?key|unauthori[sz]ed|forbidden|not.?found|no such model|invalid model|model.*(unavailable|not supported)|exceed/i;
 
 export async function availableModels(tf = new TrueForge({ baseUrl: TRUEFORGE_URL })) {
@@ -49,12 +50,20 @@ export async function createConversation({ decide, onEvent, preferredModel } = {
   const tf = new TrueForge({ baseUrl: TRUEFORGE_URL, timeoutInSeconds: 900, maxRetries: 0 });
   const chain = await modelChain(tf, preferredModel);
   if (!chain.length) throw new Error("No model is configured in TrueForge. Add a key to .env and run npm start again.");
-  let idx = 0, sessionId = null, turns = 0;
+  let idx = 0, sessionId = null, turns = 0, lastFolder = null;
   let events = new Map(), pending = [], turnId, lastEventId;
   const toolCalls = [];
 
   const open = async () => {
-    const { data } = await tf.sessions.create({ agent: { spec: agentManifest(chain[idx]).manifest } });
+    let data;
+    for (;;) {
+      try { ({ data } = await tf.sessions.create({ agent: { spec: agentManifest(chain[idx]).manifest } })); break; }
+      catch (e) {
+        if (idx >= chain.length - 1) throw e;
+        onEvent?.({ type: "fallback", from: chain[idx], to: chain[idx + 1], reason: `could not start a session: ${e.message}` });
+        idx++;
+      }
+    }
     sessionId = data.id;
     events = new Map();
     pending = [];
@@ -113,21 +122,27 @@ export async function createConversation({ decide, onEvent, preferredModel } = {
   const send = async (text) => {
     if (!sessionId) await open();
     const t0 = Date.now();
-    let result;
+    const earlierTurns = turns;
+    const folderMatch = /Input folder: (.+)$/m.exec(text);
+    if (folderMatch) lastFolder = folderMatch[1].trim();
+    let result, message = text;
     for (;;) {
-      try { result = await runTurn(text); } catch (e) { result = { status: "error", message: e.message }; }
-      for (let attempt = 1; attempt <= 4 && result.status === "error" && TRANSIENT.test(result.message ?? "") && !SWITCH_MODEL.test(result.message ?? ""); attempt++) {
-        const wait = 4000 * attempt;
+      try { result = await runTurn(message); } catch (e) { result = { status: "error", message: e.message }; }
+      for (let attempt = 1; attempt <= RETRIES && result.status === "error" && TRANSIENT.test(result.message ?? "") && !SWITCH_MODEL.test(result.message ?? ""); attempt++) {
+        const wait = 3000 * attempt;
         onEvent?.({ type: "retry", attempt, wait, reason: result.message });
         await new Promise((r) => setTimeout(r, wait));
         try { result = await runTurn("The model service failed for a moment. Continue from where you stopped. Do not repeat actions that already succeeded."); }
         catch (e) { result = { status: "error", message: e.message }; }
       }
-      const canSwitch = result.status === "error" && SWITCH_MODEL.test(result.message ?? "") && turns === 0 && idx < chain.length - 1;
-      if (!canSwitch) break;
+      const failed = result.status === "error" && (SWITCH_MODEL.test(result.message ?? "") || TRANSIENT.test(result.message ?? ""));
+      if (!failed || idx >= chain.length - 1) break;
       onEvent?.({ type: "fallback", from: chain[idx], to: chain[idx + 1], reason: result.message });
       idx++;
       await open();
+      turns = earlierTurns;
+      if (earlierTurns > 0 && lastFolder && !folderMatch) message = `${text}\n\nInput folder: ${lastFolder}\nThe earlier messages in this chat were answered by another model that became unavailable. Call settle_auction on this folder again if you need the figures. Payouts and notices already made are recorded and cannot repeat.`;
+      else message = text;
     }
     turns++;
     const calls = collectCalls();

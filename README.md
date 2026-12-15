@@ -39,7 +39,20 @@ You can also use the TrueForge dashboard directly at http://localhost:8790 (**Ag
 npm run agent -- cases/sample_1_normal
 ```
 
-**Models.** Put the TrueFoundry credentials (`TRUEFOUNDRY_BASE_URL`, `TRUEFOUNDRY_API_KEY`, `TRUEFOUNDRY_MODEL_ID`), an `OPENROUTER_API_KEY` or a free `GEMINI_API_KEY` in `.env`. `npm start` registers them in TrueForge, and every model call goes through TrueForge.
+**Models.** Put the TrueFoundry API key in `.env` (`.env.example` already has the gateway address and model); a free `GEMINI_API_KEY` or an `OPENROUTER_API_KEY` are optional backups. `npm start` registers them in TrueForge, and every model call goes through TrueForge.
+
+The agent tries the models in this order and switches automatically when one fails (out of credit, quota, bad key, model not found, or still down after 2 retries), on the first message or on a follow-up:
+
+| Order | TrueForge model | Model | Price per 1M tokens (in / out) |
+|---|---|---|---|
+| 1 | `truefoundry/main` | Claude Haiku 5.5 (`tfy-managed/claude-haiku-5-5`) | $0.10 / $0.50 |
+| 2 | `truefoundry/claude-sonnet-5-5` | Claude Sonnet 5.5 | $2 / $10 |
+| 3 | `truefoundry/deepseek-v4-1-flash` | DeepSeek V4.1 Flash (another vendor) | $0.30 / $1.20 |
+| 4 | `google-gemini/gemini-3-5-flash-lite` | Gemini 3.5 Flash-Lite (own key) | free tier |
+| 5 | `google-gemini/gemini-3-5-flash` | Gemini 3.5 Flash (own key) | free tier |
+| 6 | `openrouter/qwen3-8-flash` | Qwen 3.8 Flash (own key) | pay as you go |
+
+A switch never pays twice: payouts and notices are recorded against a fingerprint of the input files.
 
 ## Input card
 

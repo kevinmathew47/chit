@@ -13,6 +13,7 @@ const PATTERNS = [
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ["filled-in key variable", /^[ \t]*[A-Z_]*(API_KEY|TOKEN|SECRET)[ \t]*=[ \t]*[^\s#$"'{<][^\s#]{12,}/m],
+  ["JWT-style token (TrueFoundry and similar keys)", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
   ["bearer token", /Bearer\s+[A-Za-z0-9._-]{32,}/],
 ];
 const BANNED = [/^\.env$/, /(^|\/)\.env\.(local|prod|production)$/, /^config\/models\.json$/, /^\.trueforge\//, /\.pem$/];
