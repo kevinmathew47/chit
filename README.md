@@ -66,12 +66,17 @@ flowchart LR
   S -- create_sub_agent --> C[checker subagent]
   C -- verify_settlement --> V[Independent recomputation]
   T -- after approval --> B[Mock bank and mock outbox]
+  S -- check_report --> R[Draft checked by code<br/>amounts, rows, winner]
+  T --> A[(Audit log)]
 ```
 
 - **The model plans and explains; code computes.** `settle_auction` returns every figure already formatted, with its file and row. The model only reports them.
 - **Maker and checker.** A checker subagent calls `verify_settlement`, which recomputes from the raw CSVs with a separate implementation. The payout tool refuses to run until that check agrees.
 - **Approvals.** `release_payout` and `send_dues_notices` are in TrueForge's `require_approval_for_tools`. The payout tool also refuses any amount or ticket that differs from the settlement, and refuses to pay twice.
 - **Security.** See the next section.
+- **The report is checked by code before you see it.** The model sends its draft to `check_report`, which confirms every ₹ amount came from a tool result, every cited file row exists, and the winner, net chit amount, rejected bids and any held payout are all mentioned.
+- **Audit trail.** Every tool call, every refusal and every approve or deny you click is written to `out/audit.jsonl` and shown in the results panel.
+- **True cost of the prize.** For a settled auction the tools also give the winner's effective cost of taking the pot early (for example 4.0% a month, about 60% a year), marked as an estimate.
 - **Safe stops.** BLOCKED (broken input, no quorum, illegal commission, month 1) and NEEDS_DECISION (tie needing a lot, no valid bid) runs end with an explanation and no action.
 
 ## Security
@@ -83,20 +88,22 @@ The agent can read anything it is given but can change nothing without a person,
 | Someone on the same Wi-Fi reaching the system | TrueForge, the tool server and the Settlement Desk all listen on 127.0.0.1 only |
 | Another program calling the tools | Tool server needs a bearer token created fresh at every start; TrueForge sends it as header auth |
 | A web page attacking the local servers (CSRF, DNS rebinding) | Host and Origin checks, a per-start UI token in a custom header, JSON-only POSTs |
-| Hostile text in a file (prompt injection) | File text is data; instruction-like remarks are flagged and never followed |
+| Hostile text in a file (prompt injection) | File text is data; instruction-like remarks are flagged, never followed, and withheld from the model as "(withheld: instruction-like text)" |
 | A confused or tricked model paying the wrong amount | `release_payout` refuses unless verified, payable, the exact computed amount and ticket, and not already paid; a person must also approve |
 | Hostile names in a file (XSS) | Every value is escaped; strict Content-Security-Policy with no inline scripts; framing blocked |
 | Reading secrets or code through the tools | File tools only read CSV files inside the input folders; `.env` is never readable |
 | Oversized or malformed uploads | 512 KB per file, 1 MB per tool request, three named files only, row limits |
 | Leaked keys | Keys only in `.env` (git-ignored); `.env.example` has none; TrueForge stores them redacted |
 | Vulnerable dependencies | `npm audit` reports 0 vulnerabilities |
-
 | Oversized or hostile chat input | 2,000-character messages, at most 6 files, files recognised by content and binary content refused |
 | Choosing a model that is not configured | The model picker only accepts models registered in TrueForge; keys are never entered in the browser |
 | The model misquoting a figure in its reply | Every rupee amount in the reply is checked against the tool results and mismatches are flagged in red |
 | Paying the same auction twice | Payouts and notices are recorded against a fingerprint of the input files and refused if repeated |
+| A report that invents a figure or a row | `check_report` rejects the draft and lists each problem before the final answer |
+| Actions nobody can trace afterwards | Every tool call, refusal and human decision goes to `out/audit.jsonl` |
+| A key committed by mistake | `npm run secrets` scans every file git would publish |
 
-`npm run security` runs 45 attack checks against both servers, the chat API and the money tools.
+`npm run security` runs 50 attack checks against both servers, the chat API and the money tools.
 
 ## Tests
 
@@ -105,7 +112,9 @@ npm test             # 62 cases, engine only: offline, free, under a second
 npm run robustness   # 19 messy file formats must give the same answer
 npm run edge         # 18 logic edge cases (last month, exact cap, empty bids, 500 tickets...)
 npm run mutation     # plants 7 bugs in a copy of the engine and checks the tests catch them
-npm run security     # 45 attack checks on the servers, chat API and money tools
+npm run fuzz         # 500 random groups: engine and independent check must agree
+npm run security     # 50 attack checks on the servers, chat API and money tools
+npm run secrets      # no keys or secret files in anything git would publish
 npm run test:all     # all of the above
 npm run eval:quick   # one case per type (27) through the full agent in TrueForge
 npm run eval         # all 62 cases through the full agent
@@ -119,7 +128,9 @@ The expected answers are produced by `scripts/make-cases.mjs` from how each case
 | Messy formats (semicolons, odd headers, P/NP, "nil", Rs., 09 vs 9, wide group file) | 19/19 |
 | Logic edge cases | 18/18 |
 | Planted bugs caught by the tests | 7/7 |
-| Security attack checks | 45/45 |
+| Random groups (fuzz), engine vs independent check | 500/500 (also 2,000/2,000 with another seed) |
+| Security attack checks | 50/50 |
+| Secrets scan | clean |
 | Full agent, one case per type (27), Qwen 3.8 Flash via OpenRouter | 27/27, about 20 s and 15k tokens per case |
 | Model cost for those 27 agent runs | USD 0.035 in total |
 
@@ -130,6 +141,7 @@ Chit Funds Act 1982 as amended in 2019: definitions in s.2 (defaulting and prize
 ## Limitations
 
 - One group and one month per run.
+- The true cost of the prize is an estimate: it compares the prize now with the full chit amount at the end.
 - Only auctions decided by bid; draws by lot alone are not computed, only requested.
 - Penalty interest on arrears is listed, not computed.
 - The legal ceilings are those of the central Act; a state law with lower limits must be entered as the agreement's limits.

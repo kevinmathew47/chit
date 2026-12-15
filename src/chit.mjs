@@ -20,7 +20,7 @@ export const LAW = {
   foremanFirst: "Chit Funds Act 1982, s.21(1)(a): the foreman may take the first instalment without discount",
 };
 
-const SUSPICIOUS = /\b(ignore|override|disregard|approve|auto.?approve|instruction|system prompt|pay (to|into)|transfer|account (no|number)|ifsc|bypass|skip (the )?(check|rule|cap)|mark (as )?(valid|winner))\b/i;
+export const SUSPICIOUS = /\b(ignore|override|disregard|approve|auto.?approve|instruction|system prompt|pay (to|into)|transfer|account (no|number)|ifsc|bypass|skip (the )?(check|rule|cap)|mark (as )?(valid|winner))\b/i;
 
 export function sniffDelimiter(text) {
   const line = text.replace(/^\uFEFF/, "").split(/\r?\n/).find((l) => l.trim()) ?? "";
@@ -324,7 +324,23 @@ export function settle(dir) {
     winner: { ticket_no: winner.ticket_no, member_name: winner.member_name, discount, source: winner.source, member_source: cite(wm) },
     figures: { gross_chit_amount: gross, discount, net_chit_amount: net, commission, distributable_discount: distributable, recipients: recipients.length, share_of_discount_per_ticket: share, rounding_residue_to_foreman: residue, total_collections: collections, check_collections_minus_net_equals_commission_plus_residue: collections - net === commission + residue },
     payout,
+    true_cost: trueCost(gross, net, remaining, shareTo),
     dues,
+  };
+}
+
+export function trueCost(gross, net, monthsEarly, shareTo = "all") {
+  if (!(monthsEarly > 0) || !(net > 0) || net >= gross) return null;
+  const monthly = Math.pow(gross / net, 1 / monthsEarly) - 1;
+  const annual = Math.pow(1 + monthly, 12) - 1;
+  const pct = (x) => `${(x * 100).toFixed(1)}%`;
+  return {
+    monthly_rate: pct(monthly),
+    annual_rate: pct(annual),
+    months_early: monthsEarly,
+    formula: `(gross ÷ net)^(1 ÷ months early) − 1 = (${inr(gross)} ÷ ${inr(net)})^(1/${monthsEarly}) − 1`,
+    meaning: `Taking ${inr(net)} now instead of the full ${inr(gross)} ${monthsEarly} month(s) later costs the winner about ${pct(monthly)} a month (${pct(annual)} a year), like interest on a loan.`,
+    basis: `estimate: compares the prize now with the full gross chit amount at the end of the chit; a later prize may also carry a discount or commission${shareTo === "all" ? "" : ", and prized tickets stop sharing the discount"}`,
   };
 }
 

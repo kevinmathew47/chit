@@ -5,7 +5,7 @@ import { join, resolve, relative, sep, basename } from "node:path";
 import { isEventDelta, mergeEventDelta } from "@truefoundry/trueforge-sdk";
 import { ROOT, TRUEFORGE_URL, modelConfig } from "./env.mjs";
 import { parseCsv, inr, classifyCsv } from "./chit.mjs";
-import { OUT } from "./mcp-server.mjs";
+import { OUT, auditLog } from "./mcp-server.mjs";
 import { createConversation, availableModels, messageWithInput } from "./agent-client.mjs";
 
 const PUBLIC = resolve(ROOT, "public");
@@ -68,6 +68,17 @@ function sampleLibrary() {
     out.push({ folder: x.folder, label, category: categoryOf(type, exp.status), note: String(exp.note ?? ""), expect: String(exp.status ?? "") });
   }
   return out;
+}
+
+function auditFor(run) {
+  const path = join(OUT, "audit.jsonl");
+  if (!existsSync(path)) return [];
+  const out = [];
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try { const e = JSON.parse(line); if (e.run_id === run || (e.folder && basename(e.folder) === run)) out.push({ at: e.at, actor: e.actor, tool: e.tool, ok: e.ok, note: e.note }); } catch {}
+  }
+  return out.slice(-40);
 }
 
 function knownFolder(folder) {
@@ -196,7 +207,8 @@ export async function startUiServer(port) {
       decide(call) {
         if (call.kind !== "approval") return { content: "No answer is available." };
         return new Promise((resolveDecision) => {
-          chat.pending.set(call.id, resolveDecision);
+          const run = chat.folder ? basename(chat.folder) : null;
+          chat.pending.set(call.id, (d) => { auditLog({ actor: "foreman", tool: call.name, run_id: run, ok: true, note: d.allow ? "approved" : `denied: ${d.reason ?? ""}` }); resolveDecision(d); });
           emit({ kind: "approval", callId: call.id, name: call.name, summary: summarizeArgs(call.name, call.args, chat.folder ? reportOf(chat.folder) : null) });
         });
       },
@@ -281,6 +293,9 @@ export async function startUiServer(port) {
         const extra = { folder };
         for (const [f, k] of [["verification.json", "verification"], ["payout.json", "payout_tx"]]) { const q = join(dir, f); if (existsSync(q)) extra[k] = JSON.parse(readFileSync(q, "utf8")); }
         extra.notices_sent = existsSync(join(dir, "outbox"));
+        const rc = join(dir, "report-check.json");
+        if (existsSync(rc)) extra.report_check = JSON.parse(readFileSync(rc, "utf8"));
+        extra.audit = auditFor(basename(folder));
         return send(res, 200, { ...r, ...extra });
       }
 

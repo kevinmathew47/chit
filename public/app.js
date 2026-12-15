@@ -22,6 +22,7 @@
     create_sub_agent: "Checker subagent reported back",
     verify_settlement: "Independent recomputation by the checker",
     get_dues: "Read each member's dues",
+    check_report: "Checked the draft report against the tool results",
   };
   const VERDICT = { VALID: ["valid", "valid"], SUPERSEDED: ["superseded", "sup"], INVALID_AMOUNT: ["invalid amount", "rej"], UNKNOWN_TICKET: ["unknown ticket", "rej"], PRIZED_SUBSCRIBER: ["already prized", "rej"], DEFAULTING_SUBSCRIBER: ["defaulter", "rej"], ABOVE_CAP: ["above cap", "rej"], BELOW_COMMISSION: ["below commission", "rej"] };
 
@@ -96,7 +97,7 @@
     $("banner").className = "banner idle";
     $("banner").innerHTML = `<div class="btitle">Results appear here</div><div class="btext">${esc(message ?? "The rules engine computes every figure and the model explains it. Click any amount to open the file at the row it came from.")}</div>`;
     for (const id of ["figs", "checks"]) $(id).innerHTML = "";
-    for (const id of ["bidsPanel", "warnPanel", "duesPanel", "filesPanel"]) $(id).hidden = true;
+    for (const id of ["bidsPanel", "warnPanel", "duesPanel", "filesPanel", "auditPanel"]) $(id).hidden = true;
   }
 
   function showFiles() {
@@ -138,13 +139,14 @@
         fig("Share of discount per ticket", inr(f.share_of_discount_per_ticket), `${f.recipients} tickets share ${inr(f.distributable_discount)}`, "group.csv", ""),
         fig("Total collections", inr(f.total_collections), "this month, all members", "members.csv", ""),
         fig(r.payout.status === "PAYABLE" ? "Payout to the winner" : "Payout on hold", inr(r.payout.amount), r.payout.mode.replaceAll("_", " ").toLowerCase(), "members.csv", rowsOf(r.winner.member_source), r.payout.status === "PAYABLE" ? "hero" : "hold"),
-      ].join("");
+      ].join("") + (r.true_cost ? `<div class="fig cost" title="${esc(r.true_cost.formula)}"><span class="k">True cost of taking the prize early</span><span class="v">${esc(r.true_cost.monthly_rate)}<small> a month</small></span><span class="s">about ${esc(r.true_cost.annual_rate)} a year · ${esc(r.true_cost.months_early)} months early · estimate</span></div>` : "");
       const checks = [[r.figures.check_collections_minus_net_equals_commission_plus_residue, "Books balance", "collections − payout = commission + rounding"]];
       if (r.verification) checks.push([r.verification.agrees, r.verification.agrees ? "Independent check agrees" : "Independent check disagrees", r.verification.agrees ? "checker subagent recomputed every figure" : r.verification.problems.join("; ")]);
       else checks.push([null, "Independent check pending", "runs before any payout"]);
       const tx = r.payout_tx;
       if (r.payout.status === "HOLD") checks.push([null, "Payout held", "not paid; security or consent is missing"]);
       else checks.push([tx ? true : null, tx ? `Paid ${tx.amount} to ticket ${tx.to_ticket}` : "Payout not made yet", tx ? `${tx.id}, mock bank` : "waits for your approval"]);
+      if (r.report_check) checks.push([r.report_check.verdict === "PASS", r.report_check.verdict === "PASS" ? "Report check passed" : "Report check found issues", r.report_check.verdict === "PASS" ? `${r.report_check.amounts_checked} amounts and ${r.report_check.citations_checked} row citations verified by code` : r.report_check.issues.slice(0, 3).join("; ")]);
       checks.push([r.notices_sent ? true : null, r.notices_sent ? "Dues notices sent" : "Dues notices not sent yet", r.notices_sent ? "mock outbox, one per member" : "waits for your approval"]);
       $("checks").innerHTML = checks.map(([ok, t, s]) => `<div class="check"><span class="dot ${ok === true ? "ok" : ok === false ? "bad" : ""}" aria-hidden="true">${ok === true ? "✓" : ok === false ? "!" : ""}</span><div><div class="tl-title">${esc(t)}</div><div class="tl-sub">${esc(s)}</div></div></div>`).join("");
     } else { $("figs").innerHTML = ""; $("checks").innerHTML = ""; }
@@ -168,6 +170,13 @@
       $("duesMeta").textContent = `${r.dues.length} members`;
       $("duesTbl").innerHTML = `<thead><tr><th>Ticket</th><th>Member</th><th class="n">Instalment</th><th class="n">Share of discount</th><th class="n">Due now</th><th class="n">Arrears</th><th>Source</th></tr></thead><tbody>${r.dues.map((d) => `<tr class="${r.winner?.ticket_no === d.ticket_no ? "win" : ""}"><td>${esc(d.ticket_no)}</td><td>${esc(d.member_name)}</td><td class="n">${inr(d.instalment)}</td><td class="n">${inr(d.share_of_discount)}</td><td class="n">${inr(d.due_this_month)}</td><td class="n">${inr(d.arrears)}</td><td>${sourceButtons(d.source)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${inr(tot("instalment"))}</td><td class="n">${inr(tot("share_of_discount"))}</td><td class="n">${inr(tot("due_this_month"))}</td><td class="n">${inr(tot("arrears"))}</td><td></td></tr></tfoot>`;
     } else $("duesPanel").hidden = true;
+    if (r.audit?.length) {
+      $("auditPanel").hidden = false;
+      $("auditMeta").textContent = `${r.audit.length} events, out/audit.jsonl`;
+      const who = (e) => (e.actor === "foreman" ? "You" : "Tool");
+      const what = (e) => (e.actor === "foreman" ? `${e.note.startsWith("approved") ? "Approved" : "Denied"} ${e.tool === "release_payout" ? "the payout" : e.tool === "send_dues_notices" ? "the dues notices" : e.tool}` : `${e.tool}${e.ok ? "" : " refused"}`);
+      $("auditList").innerHTML = r.audit.slice().reverse().map((e) => `<li class="${e.ok ? "" : "bad"}"><span class="at">${esc(new Date(e.at).toLocaleTimeString("en-IN", { hour12: false }))}</span><span class="who ${e.actor}">${who(e)}</span><span>${esc(what(e))}${e.note && e.actor !== "foreman" ? ` <span class="tl-sub">${esc(e.note)}</span>` : ""}</span></li>`).join("");
+    } else $("auditPanel").hidden = true;
     showFiles();
   }
 

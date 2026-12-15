@@ -265,3 +265,13 @@ body { display: flex; flex-direction: column; overflow: hidden; }
   .chatcol { height: 80vh; }
   .main { height: auto; overflow: visible; }
 }
+
+.fig.cost { cursor: default; border-style: dashed; border-color: var(--gold); background: #fffdf6; }
+.fig.cost .v { color: var(--warn); }
+.fig.cost .v small { font-size: 14px; font-weight: 600; color: var(--mut); }
+.audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; font-size: 14px; }
+.audit li { display: grid; grid-template-columns: 70px 44px minmax(0, 1fr); gap: 8px; padding: 4px 6px; border-bottom: 1px solid var(--rule2); align-items: baseline; }
+.audit li.bad { background: var(--badbg); }
+.audit .at { font-variant-numeric: tabular-nums; color: var(--mut); font-size: 12px; }
+.audit .who { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; text-align: center; background: #eef0f2; color: #4a5560; }
+.audit .who.foreman { background: var(--warnbg); color: var(--warn); }

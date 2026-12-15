@@ -15,9 +15,11 @@
     "eval:quick": "node src/eval.mjs --agent --one-per-type",
     "robustness": "node scripts/robustness-check.mjs",
     "edge": "node scripts/edge-check.mjs",
-    "test:all": "node src/eval.mjs && node scripts/robustness-check.mjs && node scripts/edge-check.mjs && node scripts/mutation-check.mjs && node scripts/security-check.mjs",
+    "test:all": "npm test && npm run robustness && npm run edge && npm run mutation && npm run fuzz && npm run security && npm run secrets",
     "security": "node scripts/security-check.mjs",
-    "reset": "node scripts/reset-demo.mjs"
+    "reset": "node scripts/reset-demo.mjs",
+    "fuzz": "node scripts/fuzz-check.mjs",
+    "secrets": "node scripts/check-secrets.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

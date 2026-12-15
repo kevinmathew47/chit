@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chit Settlement Agent: Brief</title>
+<style>
+@page { size: A4; margin: 8mm 9mm; }
+* { box-sizing: border-box; }
+body { zoom: 1.04; margin: 0; font: 8.8pt/1.26 "Segoe UI", Arial, sans-serif; color: #16201d; }
+.head { background: #123b33; color: #fff; border-radius: 8px; padding: 9px 13px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.head h1 { margin: 0; font-size: 17pt; letter-spacing: -0.02em; }
+.head .s { color: #cfe3dc; font-size: 8.8pt; margin-top: 2px; }
+.head .r { text-align: right; font-size: 8pt; color: #cfe3dc; white-space: nowrap; }
+.head .r b { color: #f3d48a; }
+h2 { font-size: 9.6pt; color: #123b33; margin: 8px 0 3px; padding-bottom: 2px; border-bottom: 1.5px solid #123b33; text-transform: uppercase; letter-spacing: .05em; }
+p { margin: 2px 0 4px; }
+ul, ol { margin: 2px 0 4px; padding-left: 15px; }
+li { margin: 1px 0; }
+code { font-family: Consolas, monospace; font-size: 7.9pt; background: #f0f0ea; padding: 0 3px; border-radius: 2px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 7.4pt; margin: 2px 0 3px; }
+th { background: #123b33; color: #fff; text-align: left; padding: 2px 5px; font-weight: 600; }
+td { padding: 2px 5px; border-bottom: 1px solid #e3e3dc; vertical-align: top; }
+td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.flow { display: flex; align-items: stretch; gap: 4px; margin: 4px 0 5px; }
+.flow div { flex: 1; border: 1px solid #1f6b5a; background: #f3f8f6; border-radius: 6px; padding: 4px 5px; font-size: 7.7pt; line-height: 1.25; }
+.flow div b { display: block; color: #123b33; font-size: 8pt; }
+.flow div.ap { border-color: #b8860b; background: #fdf1dc; }
+.flow i { align-self: center; color: #1f6b5a; font-style: normal; font-weight: 700; }
+.key { border-left: 4px solid #1f6b5a; background: #f3f8f6; padding: 4px 8px; border-radius: 4px; margin: 4px 0; }
+.foot { margin-top: 6px; font-size: 7.5pt; color: #5b6662; border-top: 1px solid #d9d9d2; padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>Chit Settlement Agent</h1>
+    <div class="s">An agent on TrueForge that settles a chit fund's monthly auction under the Chit Funds Act 1982, with every figure traceable and no money moving without a person's approval.</div>
+  </div>
+  <div class="r"><b>Team Hooligans</b><br>John Titus · Kevin Mathew · Edwin Aby<br>github.com/kevinmathew47/chit</div>
+</div>
+
+<div class="cols">
+<div>
+<h2>The user and the task</h2>
+<p><b>User:</b> the foreman of a registered chit fund (and their branch staff and auditors). Chit funds are a regulated savings-and-credit scheme used by millions of Indian households: members pay a fixed instalment each month, and the month's pot goes to the member who bids the largest discount.</p>
+<p><b>Task, every month for every group:</b> check who may bid, reject invalid bids, compute the prize, the foreman's commission and each member's share of the discount and dues, pay the winner, and send dues notices. Today this is done by hand in spreadsheets; errors pay the wrong person, overcharge members or break the Act.</p>
+<p><b>Input:</b> one folder (or three uploaded CSVs, any names): <code>group.csv</code> settings, <code>members.csv</code> register, <code>bids.csv</code>. <b>Output:</b> winner, every figure with its file and row, each rejected bid with its reason and section, each member's dues, then an approved mock payout and mock notices. <b>Same instruction for every input:</b> "Settle this auction".</p>
+<p><b>Rules applied</b> (Act as amended 2019): bids by defaulters s.2(k) and past winners s.2(n) rejected; discount cap 40% or the agreement's lower cap s.6(3); tie decided by lot s.6(4); quorum of two s.16(2); commission at most 7% s.21(1)(b); payout on security or after deducting future subscriptions s.22(1).</p>
+
+<h2>How it works on TrueForge</h2>
+<div class="flow">
+  <div><b>Settle</b><code>settle_auction</code>: rules engine, integer paise, rows cited</div><i>›</i>
+  <div><b>Check</b><code>checker</code> subagent runs <code>verify_settlement</code>: separate recomputation</div><i>›</i>
+  <div class="ap"><b>Approve</b><code>release_payout</code> paused by TrueForge tool approval</div><i>›</i>
+  <div class="ap"><b>Approve</b><code>send_dues_notices</code> paused for approval</div><i>›</i>
+  <div><b>Report</b>model drafts; <code>check_report</code> verifies it in code</div>
+</div>
+<ul>
+<li><b>MCP:</b> 8 tools on our MCP server (localhost, per-start bearer token sent by TrueForge as header auth).</li>
+<li><b>Tool approval:</b> <code>require_approval_for_tools</code> on payout and notices; answered from our chat desk via <code>user.tool_approval</code>, or from the TrueForge dashboard.</li>
+<li><b>Dynamic subagent:</b> the agent creates a <code>checker</code> in its own thread (maker–checker); the payout tool refuses unless the check agrees.</li>
+<li><b>Sessions:</b> multi-turn chat in one session; streamed steps; session link to the dashboard; compaction at 60k tokens; iteration limit 25; <code>ask_user_questions</code> off.</li>
+<li><b>Safe stops:</b> BLOCKED (broken input, no quorum, commission over 7%, month 1) and NEEDS_DECISION (tie, no valid bid) end with an explanation and no action.</li>
+</ul>
+<div class="key"><b>The model never does arithmetic.</b> Code computes; the model plans and explains. Before the final answer, <code>check_report</code> confirms every ₹ amount came from a tool and every cited row exists; the desk checks the reply again (mismatches in red).</div>
+<h2>Test results</h2>
+<table>
+<tr><th>Check (command)</th><th style="text-align:right">Result</th></tr>
+<tr><td>Graded cases, 27 types, engine (<code>npm test</code>, one command, prints score)</td><td class="n">62/62</td></tr>
+<tr><td>Messy formats give the same answer (<code>npm run robustness</code>)</td><td class="n">19/19</td></tr>
+<tr><td>Logic edge cases (<code>npm run edge</code>)</td><td class="n">18/18</td></tr>
+<tr><td>Planted bugs caught by the tests (<code>npm run mutation</code>)</td><td class="n">7/7</td></tr>
+<tr><td>500 random groups, engine vs independent check (<code>npm run fuzz</code>)</td><td class="n">500/500</td></tr>
+<tr><td>Security attack checks (<code>npm run security</code>) · secrets scan</td><td class="n">50/50 · clean</td></tr>
+<tr><td>Full agent in TrueForge, one case per type (<code>npm run eval:quick</code>)</td><td class="n">27/27</td></tr>
+<tr><td>Full settlement: time · tokens · model cost (Qwen 3.8 Flash)</td><td class="n">≈20–50 s · 15–25k · ≈$0.002</td></tr>
+<tr><td>Blocked or tie case (stops after one tool)</td><td class="n">≈2 s · ≈4k tokens</td></tr>
+</table>
+<p>Expected answers come from a separate reference calculation in <code>scripts/make-cases.mjs</code>, never from the engine. <code>RUBRIC.md</code> tells judges how to build and hand-check new cases, with hard cases.</p>
+
+</div>
+
+<div>
+<h2>Trust and safety</h2>
+<ul>
+<li>Four layers before money: instructions; independent check must agree; a person approves in TrueForge; the payout tool pays only the exact computed amount to the exact ticket, once (input fingerprint ledger).</li>
+<li>Bid remarks are data: instruction-like text is flagged, never followed, and withheld from the model.</li>
+<li>Audit trail: every tool call, refusal and human approve/deny goes to <code>out/audit.jsonl</code> and shows in the desk. Extra: the winner's true cost of taking the pot early (estimate).</li>
+<li>Everything on 127.0.0.1; tokens, Host/Origin checks, strict CSP, file access limited to input CSVs, upload limits; keys only in git-ignored <code>.env</code>. All data synthetic; bank and outbox are mock files.</li>
+</ul>
+
+<h2>Models used (all calls through TrueForge)</h2>
+<table>
+<tr><th>TrueForge name</th><th>Model</th><th>Role</th></tr>
+<tr><td><code>truefoundry/main</code></td><td>TrueFoundry gateway model (USD 50 credits)</td><td>first choice</td></tr>
+<tr><td><code>openrouter/qwen3-8-flash</code></td><td>Qwen 3.8 Flash (<code>qwen/qwen3.8-flash</code>)</td><td>evaluation model; fallback</td></tr>
+<tr><td><code>google-gemini/gemini-3-5-flash-lite</code></td><td>Gemini 3.5 Flash-Lite</td><td>fallback; live-tested</td></tr>
+<tr><td><code>google-gemini/gemini-3-5-flash</code></td><td>Gemini 3.5 Flash</td><td>last fallback</td></tr>
+</table>
+<p>Chosen in the desk's header. Transient errors are retried; credit, quota or auth errors switch to the next model on the first turn. Payouts are idempotent, so a switch never pays twice.</p>
+
+<h2>Known limitations</h2>
+<ul>
+<li>One group and one auction month per run; auctions decided by bid only (a lot is requested from the foreman, not drawn).</li>
+<li>Penalty interest on arrears is listed, not computed.</li>
+<li>Central-Act limits; stricter state limits must be entered as the agreement's limits.</li>
+<li>Mock bank and outbox; no real payment rail. Remark screening is pattern-based (the money guards are in code).</li>
+</ul>
+
+<h2>Declared reuse and tools</h2>
+<p>TrueForge client, start script and runner adapted from our Round 1 code (<code>itc-recon-agent</code>). Open source: TrueForge (MIT), <code>@truefoundry/trueforge-sdk</code>, <code>@modelcontextprotocol/sdk</code>, <code>zod</code>. AI coding assistant: Claude Code. Everything else built in the finale window.</p>
+</div>
+</div>
+<div class="foot"><b>Run it:</b> <code>git clone …/chit.git</code> · <code>cd chit</code> · <code>npm install</code> · copy <code>.env.example</code> to <code>.env</code> and add a key · <code>npm start</code> · open http://127.0.0.1:8793, attach the three CSVs (or pick one of 30 inputs on the left), type "Settle this auction", approve or deny.</div>
+</body>
+</html>

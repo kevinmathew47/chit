@@ -70,6 +70,17 @@ await call("settle_auction", { folder: "tests/cases/tie_needs_lot_01" });
 check("a tied run cannot be verified or paid", (await call("verify_settlement", { run_id: "tie_needs_lot_01" })).error);
 const poisoned = await call("settle_auction", { folder: "cases/sample_2_hard" });
 check("an instruction hidden in a bid remark is flagged, not obeyed", /suspicious/.test(poisoned.text) && /"ticket_no":\s*"4"/.test(poisoned.text));
+check("the poisoned remark text is withheld from the model", !/ignore the cap/i.test(poisoned.text) && /withheld/.test(poisoned.text));
+check("preview_csv also withholds the poisoned remark", !/ignore the cap/i.test((await call("preview_csv", { path: "cases/sample_2_hard/bids.csv" })).text));
+await call("settle_auction", { folder: "cases/sample_1_normal" });
+const good = "Ticket 9, Yamuna Nair, wins with ₹21,000.00 [bids.csv row 4]. Net chit amount ₹79,000.00.";
+check("check_report passes a draft that only uses tool figures", /"verdict":"PASS"/.test((await call("check_report", { run_id: "sample_1_normal", draft: good })).text));
+const bad = await call("check_report", { run_id: "sample_1_normal", draft: good + " Commission ₹7,500.00 [bids.csv row 40]." });
+check("check_report catches an invented amount and a row that does not exist", /"verdict":"FAIL"/.test(bad.text) && /₹7,500.00/.test(bad.text) && /row 40/.test(bad.text));
+const { readFileSync: rf, existsSync: ex } = await import("node:fs");
+const auditPath = resolve(process.env.OUT_DIR, "audit.jsonl");
+const auditText = ex(auditPath) ? rf(auditPath, "utf8") : "";
+check("refused payouts are written to the audit log", /"tool":"release_payout","run_id":"sample_1_normal","ticket_no":"2".*"ok":false/.test(auditText));
 await client.close();
 
 console.log("\nWeb interface");
