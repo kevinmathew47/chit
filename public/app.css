@@ -275,3 +275,4 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 .audit .at { font-variant-numeric: tabular-nums; color: var(--mut); font-size: 12px; }
 .audit .who { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; text-align: center; background: #eef0f2; color: #4a5560; }
 .audit .who.foreman { background: var(--warnbg); color: var(--warn); }
+.answer .amt { white-space: nowrap; }

@@ -46,7 +46,7 @@ function inputFolders() {
   return found;
 }
 
-const SAMPLE_NOTES = { sample_1_normal: "A plain month: highest valid discount wins, payout on security", sample_2_hard: "Rejected bids, a defaulter, a suspicious remark and a held payout", sample_3_bad_input: "Broken input: the agent must stop and pay nothing" };
+const SAMPLE_NOTES = { sample_1_normal: "A plain month: highest valid discount wins, payout on security", sample_2_hard: "Rejected bids, a defaulter, a fake instruction in a remark, payout after deducting future instalments", sample_3_bad_input: "Broken input: the agent must stop and pay nothing" };
 function categoryOf(type, status) {
   if (status === "BLOCKED") return "Stops safely";
   if (status === "NEEDS_DECISION") return "Needs the foreman";

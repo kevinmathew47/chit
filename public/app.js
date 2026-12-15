@@ -114,7 +114,7 @@
 
   function renderReport(r) {
     latestReport = r;
-    document.querySelectorAll(".msg.agent.final").forEach(checkAmounts);
+    document.querySelectorAll(".msg.agent.final").forEach((el) => { if (el.dataset.folder === r.folder) checkAmounts(el); });
     const b = $("banner");
     if (r.status === "BLOCKED") {
       b.className = "banner bad";
@@ -194,9 +194,10 @@
     return set;
   }
   function checkAmounts(el) {
-    if (!el || !latestReport) return;
+    if (!el || !latestReport || el.dataset.folder !== latestReport.folder) return;
     const known = knownAmounts(latestReport);
     const spans = [...el.querySelectorAll(".amt")];
+    for (const sp of spans) sp.classList.remove("ok", "unverified");
     let bad = 0;
     for (const sp of spans) {
       const norm = sp.textContent.replace(/\s/g, "");
@@ -330,6 +331,7 @@
       agentEl.querySelector(".metaline").innerHTML = `${ev.model ? `<span>${esc(ev.model)}</span>` : ""}${ev.seconds ? `<span>${ev.seconds.toFixed(1)} s</span>` : ""}${tokens ? `<span>${tokens.toLocaleString("en-IN")} tokens</span>` : ""}${ev.url ? `<a href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">TrueForge session</a>` : ""}`;
       if (ev.status !== "done") agentEl.querySelector(".bubble").insertAdjacentHTML("afterbegin", `<div class="note warn">${esc(ev.message ?? "The agent stopped.")}</div>`);
       agentEl.classList.add("final");
+      agentEl.dataset.folder = ev.folder ?? folder ?? "";
       checkAmounts(agentEl);
       agentEl = null;
       if (pending.size) { pending.clear(); renderDock(); }
