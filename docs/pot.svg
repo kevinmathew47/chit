@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="900" height="200" rx="16" fill="#ffffff" stroke="#d9d4c4"/>
+  <text x="30" y="40" font-size="20" font-weight="700" fill="#12352d">₹1,00,000 pot · winning discount ₹21,000</text>
+  <rect x="30" y="62" width="632" height="56" rx="8" fill="#2e9a72"/>
+  <rect x="662" y="62" width="128" height="56" fill="#e9c46a"/>
+  <rect x="790" y="62" width="80" height="56" rx="8" fill="#7fa7c4"/>
+  <rect x="782" y="62" width="10" height="56" fill="#7fa7c4"/>
+  <text x="346" y="97" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">₹79,000 to the winner (79%)</text>
+  <text x="726" y="97" font-size="17" font-weight="700" fill="#12352d" text-anchor="middle">₹16,000</text>
+  <text x="830" y="97" font-size="17" font-weight="700" fill="#12352d" text-anchor="middle">₹5,000</text>
+  <circle cx="40" cy="152" r="8" fill="#2e9a72"/><text x="56" y="158" font-size="16" fill="#34403b">Net prize paid to ticket 9</text>
+  <circle cx="300" cy="152" r="8" fill="#e9c46a"/><text x="316" y="158" font-size="16" fill="#34403b">Shared back: ₹1,600 to each of 10 members</text>
+  <circle cx="660" cy="152" r="8" fill="#7fa7c4"/><text x="676" y="158" font-size="16" fill="#34403b">Foreman's commission (5%)</text>
+</svg>

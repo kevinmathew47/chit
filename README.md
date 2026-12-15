@@ -44,14 +44,7 @@ All data is synthetic, and the bank and outbox are mock files. No real money mov
 
 ### Where the pot goes (sample 1)
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"pie1": "#2e9a72", "pie2": "#e9c46a", "pie3": "#7fa7c4", "pieStrokeColor": "#ffffff", "pieOuterStrokeColor": "#8a8a8a", "pieSectionTextColor": "#12352d", "pieTitleTextColor": "#8a8a8a", "pieLegendTextColor": "#8a8a8a", "pieTitleTextSize": "18px", "pieSectionTextSize": "15px"}}}%%
-pie showData
-  title ₹1,00,000 pot, winning discount ₹21,000
-  "Paid to the winner" : 79000
-  "Shared back to 10 members (₹1,600 each)" : 16000
-  "Foreman's commission (5%)" : 5000
-```
+<p align="center"><img src="docs/pot.svg" alt="Where the ₹1,00,000 pot goes: ₹79,000 to the winner, ₹16,000 shared back as ₹1,600 to each of 10 members, ₹5,000 foreman's commission" width="100%"></p>
 
 ## See it
 
