@@ -18,7 +18,8 @@
   <a href="#tests-and-results">Tests</a> ·
   <a href="RUBRIC.md">Build your own test case</a> ·
   <a href="docs/brief.pdf">One-page brief</a> ·
-  <a href="docs/slides.pdf">Slides</a>
+  <a href="docs/slides.pdf">Slides</a> ·
+  <a href="docs/presentation.pdf">Stage deck</a>
 </p>
 
 ---
