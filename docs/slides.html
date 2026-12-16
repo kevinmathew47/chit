@@ -85,6 +85,32 @@ ul.dash li { padding: 5px 0 5px 20px; position: relative; border-bottom: 1px sol
 ul.dash li::before { content: "—"; position: absolute; left: 0; color: var(--gold); }
 .chain { font: 11.5pt Consolas, monospace; color: var(--soft); line-height: 1.7; }
 .chain b { color: var(--ink); font-weight: 700; }
+
+.people td:first-child span { display: block; font: 600 8.5pt "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+table.ba { border-collapse: collapse; width: 100%; margin-top: 26px; font-size: 13pt; }
+table.ba th { text-align: left; font: 600 10pt "Segoe UI", sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 0 14px 7px 0; border-bottom: 1.5px solid var(--ink); }
+table.ba th:nth-child(2) { color: var(--red); }
+table.ba th:nth-child(3) { color: var(--green); }
+table.ba td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ba td:first-child { font-weight: 600; width: 2.3in; }
+table.ba td:nth-child(2) { color: var(--soft); width: 3.6in; }
+table.ba td:nth-child(3) { color: var(--ink); }
+.trade { font-size: 12pt; color: var(--soft); margin-top: 16px; }
+.trade b { color: var(--ink); }
+.flow.mini { margin: 22px 0 0; }
+.flow.mini div { font-size: 11pt; padding-top: 36px; }
+.flow.mini b { font-size: 15pt; }
+.shot2 { position: absolute; left: .8in; top: 3.5in; width: 6.9in; height: 3.05in; overflow: hidden; border: 1px solid #bdb5a1; box-shadow: 0 8px 22px rgba(40,30,10,.14); }
+.shot2 img { width: 100%; display: block; }
+.feats { position: absolute; left: 8.1in; right: .8in; top: 3.5in; }
+.feats table.plain { font-size: 11.5pt; }
+.thanks h1 { font-size: 72pt; margin-top: 14px; }
+.thanks .lede { max-width: 11in; font: italic 19pt Georgia, serif; color: #d9b25c; margin-top: 10px; }
+.thanks .tq { position: absolute; left: .8in; right: .8in; top: 3.9in; gap: .6in; }
+.thanks .label { color: #9fb0a8; border-bottom-color: #9fb0a8; }
+.thanks ul.dash li { border-bottom-color: #33473f; color: #e9e4d6; font-size: 12pt; }
+.chit { position: absolute; left: .8in; right: .8in; bottom: .78in; font-size: 12.5pt; color: var(--soft); border-left: 3px solid var(--gold); padding: 2px 0 2px 16px; margin: 0; }
+.chit b { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -110,78 +136,76 @@ ul.dash li::before { content: "—"; position: absolute; left: 0; color: var(--g
 </section>
 
 <section class="s">
-  <div class="kicker">1 · The user and the job</div>
-  <h2>A foreman runs dozens of groups. Each one needs this <em>every month</em>, mostly by hand.</h2>
-  <div class="cols" style="grid-template-columns: 1.15fr 1fr; margin-top: 34px">
+  <div class="kicker">1 · The cause and the people</div>
+  <h2>Every group, every month. <em>Mostly by hand.</em></h2>
+  <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 30px">
     <div>
-      <div class="label">The monthly settlement</div>
-      <ol class="steps">
-        <li><span><b>Check who may bid.</b> Past winners and defaulters can't.</span></li>
-        <li><span><b>Reject bids above the cap</b> or below the commission.</span></li>
-        <li><span><b>Compute</b> the prize, commission and each member's share.</span></li>
-        <li><span><b>Pay the winner</b>, on security or after deducting future instalments.</span></li>
-        <li><span><b>Send dues notices</b> to every member.</span></li>
-      </ol>
+      <div class="label">Who needs it, and why</div>
+      <table class="plain people">
+        <tr><td>The foreman<span>user</span></td><td>Runs dozens of groups. For each one, every month: check bids, compute the prize and dues, pay the winner, send notices.</td></tr>
+        <tr><td>The members<span>benefit</span></td><td>Small traders and salaried families who save and borrow through the chit. A mistake costs them money.</td></tr>
+        <tr><td>Auditors<span>check</span></td><td>Need proof of why each figure is what it is, under the Chit Funds Act 1982.</td></tr>
+      </table>
     </div>
     <div>
-      <div class="label">When it goes wrong</div>
+      <div class="label">What goes wrong today</div>
       <table class="plain">
-        <tr><td>Wrong winner</td><td>a defaulter's bid is accepted</td></tr>
-        <tr><td>Overcharged</td><td>a share of the discount is missed</td></tr>
-        <tr><td>Illegal</td><td>a bid above 40% is allowed, s.6(3)</td></tr>
-        <tr><td>No trail</td><td>nobody can show why a figure is what it is</td></tr>
+        <tr><td>Wrong winner</td><td>a defaulter's or past winner's bid is accepted</td></tr>
+        <tr><td>Overcharged</td><td>a member's share of the discount is missed</td></tr>
+        <tr><td>Illegal</td><td>a bid above the 40% cap is allowed, s.6(3)</td></tr>
+        <tr><td>No trail</td><td>nobody can show where a number came from</td></tr>
+        <tr><td>Tricked</td><td>a note on a bid asks to pay someone else, and is followed</td></tr>
       </table>
-      <p class="muted" style="font-size:12.5pt;margin-top:18px">The user is the foreman's branch staff. The people who benefit are the members: often small traders and salaried families.</p>
     </div>
   </div>
+  <p class="chit"><b>A chit fund, in one line:</b> 10 members pay ₹10,000 a month; each month the ₹1,00,000 pot goes to whoever bids the biggest discount, and that discount is shared back with everyone. Settling it means applying the law to every bid, then paying the right person the right amount.</p>
   <div class="foot"><span>Chit Settlement Agent</span><span>2 / 6</span></div>
 </section>
 
 <section class="s">
-  <div class="kicker">2 · How it works on TrueForge</div>
-  <h2>Code computes. The model explains. <em>A person approves.</em></h2>
-  <div class="flow">
-    <div><b>Settle</b><code>settle_auction</code>: rules engine, whole paise, every figure cites its row</div>
-    <div><b>Check</b>a checker subagent recomputes with separate code</div>
-    <div class="human"><b>Approve</b>payout to the winner waits for the foreman</div>
-    <div class="human"><b>Approve</b>dues notices wait too</div>
-    <div><b>Report</b>the draft is checked by code before it's shown</div>
-  </div>
-  <table class="plain">
-    <tr><td>MCP tools</td><td>8 tools on our own server, localhost only, with a token made fresh at every start</td></tr>
-    <tr><td>Tool approval</td><td><code>release_payout</code> and <code>send_dues_notices</code> are in <code>require_approval_for_tools</code></td></tr>
-    <tr><td>Dynamic subagent</td><td>a <code>checker</code> in its own thread; the payout tool refuses until it agrees</td></tr>
-    <tr><td>Sessions</td><td>follow-up questions, streamed steps, compaction at 60k tokens, every run open in the dashboard</td></tr>
-    <tr><td>Model providers</td><td>Claude Haiku 5.5 through the TrueFoundry gateway; five backups switch in automatically</td></tr>
+  <div class="kicker">2 · Before and after</div>
+  <h2>Same foreman, same decision. <em>Less to get wrong.</em></h2>
+  <table class="ba">
+    <tr><th></th><th>Before: spreadsheet and memory</th><th>After: with our agent</th></tr>
+    <tr><td>Checking bids</td><td>rules recalled by the clerk</td><td>every rule applied the same way, with its section</td></tr>
+    <tr><td>The maths</td><td>formulas typed by hand</td><td>code in whole paise, then recomputed by a separate checker</td></tr>
+    <tr><td>Time</td><td>group by group, by hand</td><td>≈15 seconds per settlement</td></tr>
+    <tr><td>Proof</td><td>"ask the person who did it"</td><td>every figure links to its file and row; every action is logged</td></tr>
+    <tr><td>A fake note on a bid</td><td>might be followed</td><td>flagged, hidden from the AI, never obeyed</td></tr>
+    <tr><td>Paying out</td><td>a manager signs</td><td>the foreman approves in TrueForge; still a person's decision</td></tr>
+    <tr><td>Cost</td><td>staff hours</td><td>under ₹0.50 ($0.004) per settlement</td></tr>
   </table>
+  <p class="trade"><b>Trade-offs:</b> it needs the internet and a model service (six models back each other up), handles one group per run, and pays through a mock bank for now.</p>
   <div class="foot"><span>Chit Settlement Agent</span><span>3 / 6</span></div>
 </section>
 
 <section class="s">
-  <div class="kicker">3 · What the foreman sees</div>
-  <h2>Every rupee points back to <em>a row in a file.</em></h2>
-  <div class="shot">
-    <img src="screenshot.png" alt="">
-    <span class="pin" style="left:31%;top:25%">1</span>
-    <span class="pin" style="left:95%;top:13%">2</span>
-    <span class="pin" style="left:95.5%;top:25.5%">3</span>
-    <span class="pin" style="left:85%;top:56%">4</span>
-    <span class="pin" style="left:79%;top:84%">5</span>
+  <div class="kicker">3 · How it works on TrueForge</div>
+  <h2>Code computes. The AI explains. <em>A person approves.</em></h2>
+  <div class="flow mini">
+    <div><b>Settle</b>rules engine in paise; every figure cites its row</div>
+    <div><b>Check</b>a checker subagent recomputes</div>
+    <div class="human"><b>Approve</b>payout waits for the foreman</div>
+    <div class="human"><b>Approve</b>dues notices wait too</div>
+    <div><b>Report</b>checked by code before it's shown</div>
   </div>
-  <div class="notes">
-    <ol>
-      <li><b>The agent's report</b>Rejected bids with their section; the fake instruction in a remark flagged and withheld.</li>
-      <li><b>The outcome</b>Ticket 4 wins at ₹22,000, payable after deducting future instalments.</li>
-      <li><b>Every figure, with its source</b>Click any amount and the CSV opens at that row.</li>
-      <li><b>True cost of the prize</b>8.6% a month to take the pot early, marked as an estimate.</li>
-      <li><b>Checks</b>Books balance, the checker agrees, paid once, 27 amounts verified by code.</li>
-    </ol>
+  <div class="shot2"><img src="screenshot.png" alt=""></div>
+  <div class="feats">
+    <div class="label">TrueForge features used</div>
+    <table class="plain">
+      <tr><td>MCP tools</td><td>8 tools on our own server</td></tr>
+      <tr><td>Tool approval</td><td>payout and notices pause for a person</td></tr>
+      <tr><td>Subagent</td><td>the checker, in its own thread</td></tr>
+      <tr><td>Sessions</td><td>follow-up questions, full run history</td></tr>
+      <tr><td>Models</td><td>Claude Haiku 5.5 via TrueFoundry, 5 automatic backups</td></tr>
+    </table>
+    <p class="muted" style="font-size:10.5pt;margin-top:8px">Left: a real run of the hard sample, 24 s.</p>
   </div>
-  <div class="foot"><span>Real run of the hard sample on Claude Haiku 5.5 · 24 s</span><span>4 / 6</span></div>
+  <div class="foot"><span>Chit Settlement Agent</span><span>4 / 6</span></div>
 </section>
 
 <section class="s">
-  <div class="kicker">4 · Trust and accuracy</div>
+  <div class="kicker">4 · Proof</div>
   <h2>Checked three ways, and it <em>stops</em> when it isn't sure.</h2>
   <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 28px">
     <div class="walls">
@@ -194,33 +218,28 @@ ul.dash li::before { content: "—"; position: absolute; left: 0; color: var(--g
     </div>
     <div>
       <div class="label">Results</div>
-      <div class="score"><span class="big">62/62</span><span>graded cases, 27 types; answers from a separate reference, not the engine</span></div>
+      <div class="score"><span class="big">62/62</span><span>graded cases, 27 types; answers from a separate reference</span></div>
       <div class="score"><span class="big">27/27</span><span>full agent through TrueForge on Claude Haiku 5.5</span></div>
       <div class="score"><span class="big">500/500</span><span>random groups agree with the independent check</span></div>
       <div class="score"><span class="big">50/50</span><span>attacks refused: CSRF, injection, overpaying, paying twice</span></div>
-      <div class="score"><span class="big">7/7</span><span>planted bugs caught by the tests</span></div>
-      <p class="muted" style="font-size:11.5pt;margin-top:12px">Build your own case from <code>RUBRIC.md</code> and check it on paper.</p>
+      <div class="score"><span class="big">&lt;₹0.50</span><span>per settlement ($0.004), ≈15 s; all 27 agent tests together cost under ₹10 ($0.10)</span></div>
     </div>
   </div>
-  <div class="foot"><span>Chit Settlement Agent</span><span>5 / 6</span></div>
+  <div class="foot"><span>Build your own case from RUBRIC.md and check it on paper</span><span>5 / 6</span></div>
 </section>
 
-<section class="s">
-  <div class="kicker">5 · Cost, limits and what's next</div>
-  <h2>Seconds and under half a cent. <em>Honest about the rest.</em></h2>
-  <div class="cols" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 30px; gap: .45in">
-    <div class="fig">≈15 s<small>a full settlement with both approvals; ≈4 s for a safe stop</small></div>
-    <div class="fig">≈$0.004<small>per settlement on Claude Haiku 5.5; the 27-case run cost about 10 cents</small></div>
-    <div class="fig">6<small>models in TrueForge; one fails, the next takes over, never paying twice</small></div>
-  </div>
-  <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 30px">
+<section class="s cover thanks">
+  <div class="kicker">Forge-a-thon finale · Team Hooligans</div>
+  <h1>Thank you.</h1>
+  <p class="lede">Every rupee traceable. Nothing paid without a person.</p>
+  <div class="cols tq" style="grid-template-columns: 1fr 1fr">
     <div>
       <div class="label">Not yet</div>
       <ul class="dash">
         <li>One group and one month per run</li>
-        <li>A lot draw is requested from the foreman, not drawn</li>
-        <li>Penalty interest is listed, not computed</li>
-        <li>Central-Act limits; mock bank and outbox</li>
+        <li>Lot draws are requested, not drawn</li>
+        <li>Penalty interest listed, not computed</li>
+        <li>Central-Act limits; mock bank</li>
       </ul>
     </div>
     <div>
@@ -229,11 +248,11 @@ ul.dash li::before { content: "—"; position: absolute; left: 0; color: var(--g
         <li>Month-end batch: every group, one approval</li>
         <li>State chit rules as rule packs</li>
         <li>Real payment rails and SMS notices</li>
-        <li>Given back: a docs fix to TrueForge, <span class="num">PR #1780</span></li>
+        <li>Given back to TrueForge: docs fix, PR #1780</li>
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Built with TrueForge (MIT) and the TrueFoundry gateway · Round 1 code reused · AI assistant: Claude Code</span><span>6 / 6</span></div>
+  <div class="team"><b>John Titus · Kevin Mathew · Edwin Aby</b><br>github.com/kevinmathew47/chit · Questions welcome</div>
 </section>
 
 </body>
